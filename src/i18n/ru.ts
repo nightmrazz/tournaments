@@ -809,6 +809,10 @@ export const ru: Record<string, string> = {
   'Create a demo tournament?': 'Создать демо-турнир?',
   'It gets 16 fictional players and closed registration, so you can try the draw, results and bracket. Like any published tournament it is visible to everyone on the site, marked "(sample data)". Delete it from this dashboard when you are done.': 'В нём будет 16 вымышленных игроков и закрытая регистрация — можно попробовать жеребьёвку, результаты и сетку. Как любой опубликованный турнир, он виден всем на сайте с пометкой «(пример)». Когда закончите, удалите его в этом кабинете.',
   'Create demo': 'Создать демо',
+  'The group stage is finished.': 'Групповой этап завершён.',
+  'Generate the knockout bracket: {n} players advance. Group winners are seeded first and meet runners-up from other groups.': 'Сформируйте сетку плей-офф: выходят {n} игроков. Победители групп сеются первыми и играют со вторыми местами из других групп.',
+  'The organizer will publish the knockout bracket soon.': 'Организатор скоро опубликует сетку плей-офф.',
+  'The organizer creates it after every group match is played. {n} players will advance.': 'Организатор сформирует её, когда будут сыграны все матчи групп. Выйдут {n} игроков.',
 };
 
 /** Messages that contain numbers or names. Matched in order; first hit wins. */

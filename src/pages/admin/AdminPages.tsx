@@ -10,6 +10,7 @@ import { TabPanel, Tabs, useConfirm, useToast } from '@/components/ui/overlay';
 import { Alert, Button, Card, EmptyState, Skeleton, Spinner } from '@/components/ui/primitives';
 import { service } from '@/data';
 import { allowedTransitions, FORMAT_LABEL, knockoutComplete, podium, stageProgress } from '@/engine';
+import { GenerateKnockoutButton } from '@/features/admin/GenerateKnockoutButton';
 import { ParticipantManager } from '@/features/admin/ParticipantManager';
 import { StageControl } from '@/features/admin/StageControl';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -251,7 +252,7 @@ export function AdminTournamentPage() {
             <MatchesView b={b} onEdit={canEditMatches ? setEditing : undefined} />
           </div>
         )}
-        {tab === 'bracket' && <PlayoffsView b={b} onEdit={canEditMatches ? setEditing : undefined} />}
+        {tab === 'bracket' && <PlayoffsView b={b} onEdit={canEditMatches ? setEditing : undefined} generateAction={canEditMatches ? <GenerateKnockoutButton tournamentId={tour.id} /> : undefined} />}
         {tab === 'settings' && (
           <div className="max-w-3xl">
             <TournamentForm key={tour.updatedAt} initial={tour} locked={b.matches.length > 0} submitLabel={t('Save changes')} onSubmit={async (input) => {

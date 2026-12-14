@@ -9,6 +9,7 @@ import { MatchesView, NextMatches, ParticipantsView, PlayoffsView, StandingsView
 import { TabPanel, Tabs, type TabDef } from '@/components/ui/overlay';
 import { Alert, Button, Card, CardHeader, Skeleton } from '@/components/ui/primitives';
 import { capacityOf, confirmedParticipants, FORMAT_LABEL, podium, registrationState, stageProgress } from '@/engine';
+import { GenerateKnockoutButton } from '@/features/admin/GenerateKnockoutButton';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { RegisterForm } from '@/features/participants/RegisterForm';
 import { useBundle } from '@/features/tournaments/queries';
@@ -163,7 +164,7 @@ export function TournamentPage() {
         {tab === 'participants' && <ParticipantsView b={b} />}
         {tab === 'standings' && <StandingsView b={b} />}
         {tab === 'matches' && <MatchesView b={b} />}
-        {tab === 'playoffs' && <PlayoffsView b={b} />}
+        {tab === 'playoffs' && <PlayoffsView b={b} generateAction={canManage(tour) && tour.status === 'in_progress' ? <GenerateKnockoutButton tournamentId={tour.id} /> : undefined} />}
       </TabPanel>
     </PageContainer>
   );

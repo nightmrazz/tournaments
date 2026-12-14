@@ -4,7 +4,7 @@ import { PGlite, type Transaction } from '@electric-sql/pglite';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { groupTables, isHost, planGroupStage, planMatchChange, previewDraw, uuid, type Mutation } from '@/engine';
+import { groupTables, isHost, planKnockoutFromGroups, planGroupStage, planMatchChange, previewDraw, uuid, type Mutation } from '@/engine';
 import { toDbMutation, toGroup, toGroupMember, toMatch, toParticipant, toTournament, type GroupMemberRow, type GroupRow, type MatchRow, type ParticipantRow, type TournamentRow } from '@/data/mappers';
 import type { TournamentBundle } from '@/types/domain';
 
@@ -204,6 +204,23 @@ describe('structural changes through apply_tournament_mutation', () => {
     expect(audit.rows).toHaveLength(12);
     const auditPublic = await as('anon', (tx) => tx.query('select * from match_result_audit'));
     expect(auditPublic.rows).toHaveLength(0);
+  });
+
+  it('builds the knockout bracket once every group match is played, and plays it to the end', async () => {
+    let b = await loadBundle(tid);
+    await applyAs(ORGANIZER, b, planKnockoutFromGroups(b, ctx()).mutation);
+    b = await loadBundle(tid);
+    const ko = () => b.matches.filter((m) => m.stage === 'knockout');
+    expect(ko().length).toBeGreaterThan(0);
+    const publicKo = await as('anon', (tx) => tx.query("select id from matches where tournament_id = $1 and stage = 'knockout'", [tid]));
+    expect(publicKo.rows).toHaveLength(ko().length);
+    for (let guard = 0; guard < 10; guard++) {
+      const next = ko().find((m) => m.status !== 'completed' && m.homeId && m.awayId);
+      if (!next) break;
+      await applyAs(ORGANIZER, b, planMatchChange(b, next.id, { type: 'result', input: { homeScore: 1, awayScore: 0, status: 'completed' } }, ctx()).mutation);
+      b = await loadBundle(tid);
+    }
+    expect(ko().every((m) => m.status === 'completed')).toBe(true);
   });
 
   it('lets the owner delete the whole tournament (cascade)', async () => {

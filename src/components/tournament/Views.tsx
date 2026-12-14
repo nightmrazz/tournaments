@@ -1,10 +1,10 @@
 import { CalendarX2, GitBranch, Swords, Table2, Users } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Bracket, ChampionBanner } from '@/components/bracket/Bracket';
 import { HostBadge, MatchCard, nameMap, TeamLine } from '@/components/matches/MatchCard';
 import { GroupTable } from '@/components/standings/GroupTable';
 import { EmptyState, Select } from '@/components/ui/primitives';
-import { confirmedParticipants, groupTables, isHost, knockoutRounds, knockoutShapeNote, podium, roundName } from '@/engine';
+import { confirmedParticipants, groupStageComplete, groupTables, isHost, knockoutRounds, knockoutShapeNote, podium, roundName } from '@/engine';
 import { t, tr } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { Match, MatchStatus, Tiebreaker, TournamentBundle } from '@/types/domain';
@@ -128,19 +128,32 @@ export function MatchesView({ b, onEdit }: { b: TournamentBundle; onEdit?: (m: M
   );
 }
 
-export function PlayoffsView({ b, onEdit }: { b: TournamentBundle; onEdit?: (m: Match) => void }) {
+/** generateAction: organizer-only button, shown when the groups are finished but the bracket is not built yet. */
+export function PlayoffsView({ b, onEdit, generateAction }: { b: TournamentBundle; onEdit?: (m: Match) => void; generateAction?: ReactNode }) {
   const names = nameMap(b.participants, b.tournament.ownerId);
   const rounds = knockoutRounds(b);
   if (!rounds.length) {
     const s = b.tournament.settings;
     const qualifiers = s.groupCount * s.advancePerGroup;
     const shape = knockoutShapeNote(qualifiers);
+    if (b.tournament.format === 'groups_knockout' && b.groups.length > 0 && groupStageComplete(b)) {
+      return (
+        <EmptyState
+          icon={<GitBranch className="h-8 w-8" />}
+          title={t('The group stage is finished.')}
+          description={generateAction
+            ? t('Generate the knockout bracket: {n} players advance. Group winners are seeded first and meet runners-up from other groups.', { n: qualifiers })
+            : t('The organizer will publish the knockout bracket soon.')}
+          action={generateAction}
+        />
+      );
+    }
     return (
       <EmptyState
         icon={<GitBranch className="h-8 w-8" />}
         title={t('The knockout bracket has not been generated yet.')}
         description={b.tournament.format === 'groups_knockout'
-          ? `${t('It is created once every group match is completed. {n} players will advance.', { n: qualifiers })}${shape ? ' ' + tr(shape) : ''}`
+          ? `${t('The organizer creates it after every group match is played. {n} players will advance.', { n: qualifiers })}${shape ? ' ' + tr(shape) : ''}`
           : t('The organizer generates the bracket after registration closes.')}
       />
     );
