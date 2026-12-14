@@ -1,0 +1,41 @@
+# Free Supabase projects are paused after about a week without requests.
+# This job makes one small read-only request every 3 days so the database stays awake.
+#
+# Setup (once): GitHub repo → Settings → Secrets and variables → Actions → New repository secret
+#   SUPABASE_URL       – the same value as VITE_SUPABASE_URL      (https://xxxx.supabase.co)
+#   SUPABASE_ANON_KEY  – the same value as VITE_SUPABASE_ANON_KEY (public anon key, NOT service_role)
+# Then: Actions → "Keep Supabase awake" → Run workflow, to check it works.
+
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: '17 6 */3 * *' # every 3 days at 06:17 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read one tournament id
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Add SUPABASE_URL and SUPABASE_ANON_KEY in Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          status=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 20 --max-time 60 \
+            "${SUPABASE_URL%/}/rest/v1/tournaments?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+          echo "Supabase answered HTTP $status"
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "::error::Supabase did not answer normally (HTTP $status). If the project is paused, restore it in the Supabase dashboard."
+            exit 1
+          fi
