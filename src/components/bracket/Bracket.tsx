@@ -37,27 +37,61 @@ function BracketMatch({ m, names, onEdit }: { m: Match; names: NameMap; onEdit?:
   return <div className={cls}>{body}</div>;
 }
 
-/** Horizontal bracket: one column per round; the third-place match sits under the final. */
+/** One column of one half: a cell per bracket position, so the tree stays aligned even with byes. */
+function HalfColumn({ r, cells, offset, names, onEdit, side }: { r: KnockoutRound; cells: number; offset: number; names: NameMap; onEdit?: (m: Match) => void; side: 'left' | 'right' }) {
+  const bySlot = new Map(r.matches.map((m) => [m.slot, m]));
+  return (
+    <section className="flex w-48 shrink-0 flex-col" aria-label={`${tr(r.name)} · ${side === 'left' ? t('left half') : t('right half')}`}>
+      <h3 className={cn('mb-3 text-xs font-semibold uppercase tracking-wider text-muted', side === 'right' && 'text-right')}>{tr(r.name)}</h3>
+      <div className="flex flex-1 flex-col">
+        {Array.from({ length: cells }, (_, i) => {
+          const m = bySlot.get(offset + i);
+          return (
+            <div key={i} className={cn('relative flex flex-1 items-center py-2', side === 'left' ? 'pr-3' : 'pl-3')}>
+              {m && <>
+                <BracketMatch m={m} names={names} onEdit={onEdit} />
+                <span aria-hidden className={cn('absolute top-1/2 h-px w-3 bg-line-strong', side === 'left' ? 'right-0' : 'left-0')} />
+              </>}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Two-sided bracket (Champions League style): the top half of the draw plays from the left, the bottom
+ * half from the right, and both meet in the final in the middle. The third-place match sits under the final.
+ */
 export function Bracket({ rounds, names, onEdit }: { rounds: KnockoutRound[]; names: NameMap; onEdit?: (m: Match) => void }) {
-  const main = rounds.filter((r) => !r.matches[0]?.isThirdPlace);
+  const main = rounds.filter((r) => !r.matches[0]?.isThirdPlace).sort((a, c) => a.round - c.round);
   const third = rounds.find((r) => r.matches[0]?.isThirdPlace);
+  if (!main.length) return null;
+  const last = main[main.length - 1].round;
+  const final = main[main.length - 1];
+  const early = main.slice(0, -1);
+  const half = (r: KnockoutRound) => 2 ** (last - r.round) / 2; // positions per side in this round
   return (
     <div className="relative -mx-4 overflow-x-auto px-4 pb-2" role="region" aria-label={t('Knockout bracket')} tabIndex={0}>
-      <div className="flex min-w-max gap-6">
-        {main.map((r, ri) => (
-          <section key={r.round} className="flex w-56 flex-col" aria-label={tr(r.name)}>
-            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">{tr(r.name)}</h3>
-            <div className="flex flex-1 flex-col justify-around gap-4">
-              {r.matches.map((m) => <BracketMatch key={m.id} m={m} names={names} onEdit={onEdit} />)}
-              {ri === main.length - 1 && third && (
-                <div className="mt-6">
-                  <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">{tr(third.name)}</h3>
-                  <BracketMatch m={third.matches[0]} names={names} onEdit={onEdit} />
-                </div>
-              )}
-            </div>
-          </section>
-        ))}
+      <div className={cn('mx-auto flex min-w-max justify-center gap-2', third && 'pb-28')}>
+        {early.map((r) => <HalfColumn key={`l${r.round}`} r={r} cells={half(r)} offset={0} names={names} onEdit={onEdit} side="left" />)}
+        <section className="flex w-56 shrink-0 flex-col px-2" aria-label={tr(final.name)}>
+          <h3 className="mb-3 flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-warning">
+            <Trophy className="h-3.5 w-3.5" aria-hidden />{tr(final.name)}
+          </h3>
+          {/* The final sits level with the semi-finals; the third-place match hangs below it. */}
+          <div className="relative flex min-h-48 flex-1 flex-col justify-center py-2">
+            <div className="rounded-[var(--radius-control)] ring-1 ring-warning/30"><BracketMatch m={final.matches[0]} names={names} onEdit={onEdit} /></div>
+            {third && (
+              <div className="absolute inset-x-0 top-[calc(50%+3.25rem)]">
+                <h3 className="mb-2 text-center text-xs font-semibold uppercase tracking-wider text-muted">{tr(third.name)}</h3>
+                <BracketMatch m={third.matches[0]} names={names} onEdit={onEdit} />
+              </div>
+            )}
+          </div>
+        </section>
+        {[...early].reverse().map((r) => <HalfColumn key={`r${r.round}`} r={r} cells={half(r)} offset={half(r)} names={names} onEdit={onEdit} side="right" />)}
       </div>
     </div>
   );

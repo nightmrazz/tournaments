@@ -813,6 +813,8 @@ export const ru: Record<string, string> = {
   'Generate the knockout bracket: {n} players advance. Group winners are seeded first and meet runners-up from other groups.': 'Сформируйте сетку плей-офф: выходят {n} игроков. Победители групп сеются первыми и играют со вторыми местами из других групп.',
   'The organizer will publish the knockout bracket soon.': 'Организатор скоро опубликует сетку плей-офф.',
   'The organizer creates it after every group match is played. {n} players will advance.': 'Организатор сформирует её, когда будут сыграны все матчи групп. Выйдут {n} игроков.',
+  'left half': 'левая половина',
+  'right half': 'правая половина',
 };
 
 /** Messages that contain numbers or names. Matched in order; first hit wins. */
