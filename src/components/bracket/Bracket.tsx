@@ -1,5 +1,5 @@
 import { Crown, Medal, Trophy } from 'lucide-react';
-import type { NameMap } from '@/components/matches/MatchCard';
+import { HostBadge, type NameMap } from '@/components/matches/MatchCard';
 import type { KnockoutRound, Podium } from '@/engine';
 import { t, tr } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -10,7 +10,10 @@ function BracketSlot({ id, score, pens, won, names, lost }: { id: string | null;
   const label = p ? (p.team ? `${p.displayName} — ${p.team}` : p.displayName) : undefined;
   return (
     <div className={cn('flex h-9 items-center justify-between gap-2 px-2.5', won && 'bg-accent/8')} title={label}>
-      <span className={cn('truncate text-sm', !p && 'italic text-subtle', won && 'font-semibold text-fg', lost && 'text-muted')}>{p?.displayName ?? t('TBD')}</span>
+      <span className="flex min-w-0 items-center gap-1">
+        <span className={cn('truncate text-sm', !p && 'italic text-subtle', won && 'font-semibold text-fg', lost && 'text-muted')}>{p?.displayName ?? t('TBD')}</span>
+        {p?.isHost && <HostBadge compact />}
+      </span>
       <span className={cn('shrink-0 font-mono text-sm tabular', won ? 'text-accent' : 'text-muted')}>
         {score ?? ''}{pens !== null && <sup className="ml-0.5 text-[10px]">({pens})</sup>}
       </span>
@@ -67,7 +70,7 @@ export function ChampionBanner({ podium, names }: { podium: Podium; names: NameM
     <div className="relative overflow-hidden rounded-[var(--radius-card)] border border-line-strong bg-surface p-5 sm:p-6" data-testid="champion-banner">
       <Trophy className="absolute -right-4 -top-4 h-32 w-32 text-fg/[0.04]" aria-hidden />
       <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent"><Crown className="h-4 w-4" aria-hidden />{t('Champion')}</p>
-      <p className="mt-2 font-display text-3xl font-bold sm:text-4xl">{c?.displayName}</p>
+      <p className="mt-2 flex items-center justify-center gap-2 font-display text-3xl font-bold sm:text-4xl">{c?.displayName}{c?.isHost && <HostBadge />}</p>
       {c?.team && <p className="text-sm text-muted">{c.team}</p>}
       <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
         {podium.runnerUp && <div className="flex items-center gap-1.5"><Medal className="h-4 w-4 text-muted" aria-hidden /><dt className="text-muted">{t('Runner-up')}</dt><dd className="font-medium">{names.get(podium.runnerUp)?.displayName}</dd></div>}

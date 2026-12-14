@@ -1,11 +1,24 @@
-import { Clock, Monitor, Pencil, Shield } from 'lucide-react';
+import { Clock, Crown, Monitor, Pencil, Shield } from 'lucide-react';
 import { Badge } from '@/components/ui/primitives';
 import { t } from '@/i18n';
 import { cn, formatDateTime } from '@/lib/utils';
 import type { Match, MatchStatus, Participant } from '@/types/domain';
 
 export type NameMap = Map<string, Participant>;
-export const nameMap = (ps: Participant[]): NameMap => new Map(ps.map((p) => [p.id, p]));
+/** Participants by id. Pass the tournament owner's id to mark the organizer's own entry (CEO mark). */
+export const nameMap = (ps: Participant[], ownerId?: string): NameMap =>
+  new Map(ps.map((p) => [p.id, ownerId && p.userId !== null && p.userId === ownerId ? { ...p, isHost: true } : p]));
+
+/** Gold crown + "CEO" tag next to the organizer's name when they play in their own tournament. */
+export function HostBadge({ compact, className }: { compact?: boolean; className?: string }) {
+  const label = t('Tournament organizer');
+  return (
+    <span role="img" aria-label={label} title={label} className={cn('inline-flex shrink-0 items-center gap-1', className)}>
+      <Crown className="h-3.5 w-3.5 fill-warning text-warning" aria-hidden />
+      {!compact && <span className="rounded-[4px] bg-fg px-1 py-px text-[10px] font-bold leading-[14px] tracking-[0.08em] text-bg" aria-hidden>CEO</span>}
+    </span>
+  );
+}
 
 const STATUS: Record<MatchStatus, { label: string; tone: 'neutral' | 'info' | 'success' | 'warning' | 'danger' }> = {
   scheduled: { label: 'Scheduled', tone: 'neutral' },
@@ -34,7 +47,10 @@ function Side({ id, names, align, won }: { id: string | null; names: NameMap; al
   const p = id ? names.get(id) : null;
   return (
     <div className={cn('min-w-0 flex-1', align === 'right' && 'text-right')}>
-      <p className={cn('truncate text-sm font-medium', !p && 'italic text-subtle', won && 'text-accent')}>{p?.displayName ?? t('To be decided')}</p>
+      <div className={cn('flex min-w-0 items-center gap-1.5', align === 'right' && 'justify-end')}>
+        <p className={cn('truncate text-sm font-medium', !p && 'italic text-subtle', won && 'text-accent')}>{p?.displayName ?? t('To be decided')}</p>
+        {p?.isHost && <HostBadge />}
+      </div>
       <TeamLine team={p?.team} className={align === 'right' ? 'justify-end' : undefined} />
     </div>
   );

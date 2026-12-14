@@ -4,7 +4,7 @@ import { PGlite, type Transaction } from '@electric-sql/pglite';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { groupTables, planGroupStage, planMatchChange, previewDraw, uuid, type Mutation } from '@/engine';
+import { groupTables, isHost, planGroupStage, planMatchChange, previewDraw, uuid, type Mutation } from '@/engine';
 import { toDbMutation, toGroup, toGroupMember, toMatch, toParticipant, toTournament, type GroupMemberRow, type GroupRow, type MatchRow, type ParticipantRow, type TournamentRow } from '@/data/mappers';
 import type { TournamentBundle } from '@/types/domain';
 
@@ -341,6 +341,42 @@ describe('flexible registration (database)', () => {
     await as(ORGANIZER, (tx) => tx.query(`update tournaments set status = 'registration_closed' where id = $1`, [tid2]));
     await expect(register(STRANGER, 'Golf')).rejects.toThrow(/closed/);
     await as(ORGANIZER, (tx) => tx.query('delete from tournaments where id = $1', [tid2]));
+  });
+});
+
+describe('organizer playing in their own tournament (CEO mark)', () => {
+  let tid3 = '';
+  const insertEntry = 'insert into participants (tournament_id, display_name, gamertag, user_id) values ($1, $2, $2, $3) returning id';
+  beforeAll(async () => {
+    const r = await as(ORGANIZER, (tx) => tx.query<{ id: string }>(
+      `insert into tournaments (name, format, max_participants, settings, owner_id) values ('Host Cup', 'single_elimination', 4, '{"groupCount":1,"advancePerGroup":1}'::jsonb, $1) returning id`, [ORGANIZER]));
+    tid3 = r.rows[0].id;
+    await as(ORGANIZER, (tx) => tx.query(`update tournaments set status = 'registration_open' where id = $1`, [tid3]));
+  });
+
+  it('lets the organizer add an entry linked to their own account, once', async () => {
+    await as(ORGANIZER, (tx) => tx.query(insertEntry, [tid3, 'temcch', ORGANIZER]));
+    const b = await loadBundle(tid3);
+    expect(b.participants.filter((p) => isHost(p, b.tournament)).map((p) => p.displayName)).toEqual(['temcch']);
+    await expect(as(ORGANIZER, (tx) => tx.query(insertEntry, [tid3, 'temcch2', ORGANIZER]))).rejects.toThrow(/participants_user_unique/);
+  });
+
+  it('refuses to link a manual entry to someone else\'s account', async () => {
+    await expect(as(ORGANIZER, (tx) => tx.query(insertEntry, [tid3, 'Fake', players[0]]))).rejects.toThrow(/only be linked to your own account/);
+    await as(ORGANIZER, (tx) => tx.query(insertEntry, [tid3, 'Offline guy', null]));
+    const b = await loadBundle(tid3);
+    expect(b.participants.filter((p) => isHost(p, b.tournament))).toHaveLength(1);
+  });
+
+  it('a player registering themselves is never marked as the organizer', async () => {
+    await as(players[1], (tx) => tx.query('select register_for_tournament($1, $2)', [tid3, 'Copycat_temcch']));
+    const b = await loadBundle(tid3);
+    const copy = b.participants.find((p) => p.displayName === 'Copycat_temcch');
+    expect(copy && isHost(copy, b.tournament)).toBe(false);
+  });
+
+  it('cleans up', async () => {
+    await as(ORGANIZER, (tx) => tx.query('delete from tournaments where id = $1', [tid3]));
   });
 });
 

@@ -159,7 +159,7 @@ export function AdminTournamentPage() {
   const tour = b.tournament;
   if (!canManage(tour)) return <PageContainer><EmptyState icon={<ShieldAlert className="h-8 w-8" />} title={t('You cannot manage this tournament')} description={t('Only its organizers can change it.')} /></PageContainer>;
 
-  const names = nameMap(b.participants);
+  const names = nameMap(b.participants, b.tournament.ownerId);
   const transitions = allowedTransitions(tour.status).filter((s) => !(s === 'completed' && !(podium(b).champion && knockoutComplete(b))));
   const canEditMatches = tour.status === 'in_progress';
 

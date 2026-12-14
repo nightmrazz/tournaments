@@ -33,7 +33,7 @@ export function StageControl({ b }: { b: TournamentBundle }) {
   const toast = useToast();
   const [seed, setSeed] = useState(tour.settings.drawSeed);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const names = useMemo(() => nameMap(b.participants), [b.participants]);
+  const names = useMemo(() => nameMap(b.participants, b.tournament.ownerId), [b.participants]);
   const confirmed = useMemo(() => confirmedParticipants(b), [b]);
   const unconfirmed = b.participants.length - confirmed.length;
   const ko = knockoutMatches(b);

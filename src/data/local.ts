@@ -280,17 +280,20 @@ export function createLocalService(): DataService {
     }),
   };
 
-  function addParticipant(tournamentId: string, input: { displayName: string; contact?: string | null; seed?: number | null }, asOrganizer: boolean): Participant {
+  function addParticipant(tournamentId: string, input: { displayName: string; contact?: string | null; seed?: number | null; self?: boolean }, asOrganizer: boolean): Participant {
     const db = load();
     const b = bundleOf(db, tournamentId);
     if (!b || (b.tournament.status === 'draft' && !asOrganizer)) throw new AppError('Tournament not found.');
     if (b.matches.length) throw new AppError('Participants cannot be added after fixtures have been generated.');
+    const userId = asOrganizer && input.self ? LOCAL_USER.id : null;
+    if (userId && b.participants.some((p) => p.userId === userId && p.status !== 'cancelled' && p.status !== 'rejected'))
+      throw new AppError('You are already in this tournament.');
     const outcome = planRegistration(b.tournament, b.participants, input, { userId: null, asOrganizer });
     const now = new Date().toISOString();
     const p: Participant = {
       id: uuid(), tournamentId, displayName: input.displayName.trim(), gamertag: input.displayName.trim(),
       team: null, status: outcome.status, reservedUntil: outcome.reservedUntil, statusChangedAt: now,
-      seed: input.seed ?? null, userId: null, createdAt: now,
+      seed: input.seed ?? null, userId, createdAt: now,
     };
     db.participants.push(p);
     if (input.contact?.trim()) db.contacts.push({ participantId: p.id, contact: input.contact.trim() });

@@ -4,10 +4,12 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useConfirm, useToast } from '@/components/ui/overlay';
-import { Alert, Button, Card, CardHeader, EmptyState, Field, Input } from '@/components/ui/primitives';
+import { HostBadge } from '@/components/matches/MatchCard';
+import { Alert, Button, Card, CardHeader, Checkbox, EmptyState, Field, Input } from '@/components/ui/primitives';
 import { service } from '@/data';
 import { makeParticipantSchema } from '@/features/participants/RegisterForm';
-import { isConfirmed } from '@/engine';
+import { isConfirmed, isHost } from '@/engine';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { useContacts, useInvalidateTournament } from '@/features/tournaments/queries';
 import { t } from '@/i18n';
 import { errorMessage } from '@/lib/utils';
@@ -18,6 +20,7 @@ import { ClubSuggestions, duplicateTeams, TeamInput, useSaveTeam } from './TeamA
 
 const makeAddSchema = () => makeParticipantSchema().extend({
   seed: z.string().regex(/^\d{0,3}$/, t('Whole numbers only')).optional(),
+  self: z.boolean().optional(),
 });
 type AddForm = z.infer<ReturnType<typeof makeAddSchema>>;
 
@@ -31,8 +34,12 @@ export function ParticipantManager({ b }: { b: TournamentBundle }) {
   const toast = useToast();
   const [error, setError] = useState<string | null>(null);
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<AddForm>({
-    resolver: zodResolver(makeAddSchema()), defaultValues: { displayName: '', contact: '', seed: '' },
+    resolver: zodResolver(makeAddSchema()), defaultValues: { displayName: '', contact: '', seed: '', self: false },
   });
+  const { user } = useAuth();
+  // Only the owner can link an entry to themselves, and only once (cancelled/rejected entries free it again).
+  const canAddSelf = !!user && user.id === tour.ownerId
+    && !b.participants.some((p) => isHost(p, tour) && p.status !== 'cancelled' && p.status !== 'rejected');
   const contactOf = new Map((contacts.data ?? []).map((c) => [c.participantId, c.contact]));
   const confirmed = b.participants.filter(isConfirmed);
   const hasApplications = tour.settings.requirePayment || tour.settings.waitlistEnabled || confirmed.length < b.participants.length;
@@ -44,8 +51,8 @@ export function ParticipantManager({ b }: { b: TournamentBundle }) {
   const add = async (v: AddForm) => {
     setError(null);
     try {
-      await service.addParticipant(tour.id, { displayName: v.displayName, contact: v.contact || null, seed: v.seed ? Number(v.seed) : null });
-      reset({ displayName: '', contact: '', seed: '' });
+      await service.addParticipant(tour.id, { displayName: v.displayName, contact: v.contact || null, seed: v.seed ? Number(v.seed) : null, self: canAddSelf && !!v.self });
+      reset({ displayName: '', contact: '', seed: '', self: false });
       await invalidate();
       toast('success', t('{name} added.', { name: v.displayName }));
     } catch (e) { setError(errorMessage(e)); }
@@ -98,6 +105,13 @@ export function ParticipantManager({ b }: { b: TournamentBundle }) {
             <Field label={t('Contact')} error={errors.contact?.message}>{(p) => <Input {...p} {...register('contact')} disabled={full} placeholder={t('Optional')} />}</Field>
             <Field label={t('Seed')} error={errors.seed?.message}>{(p) => <Input {...p} {...register('seed')} inputMode="numeric" disabled={full} placeholder="—" />}</Field>
             <Button type="submit" variant="primary" loading={isSubmitting} disabled={full}><UserPlus className="h-4 w-4" />{t('Add')}</Button>
+            {canAddSelf && (
+              <div className="sm:col-span-2 lg:col-span-4">
+                <Checkbox {...register('self')} disabled={full}
+                  label={<span className="inline-flex items-center gap-2">{t('This is me — I play in my own tournament')}<HostBadge /></span>}
+                  description={t('The entry is linked to your account and shows the CEO mark in tables, matches and the bracket.')} />
+              </div>
+            )}
           </form>
         </Card>
       )}
@@ -127,7 +141,7 @@ export function ParticipantManager({ b }: { b: TournamentBundle }) {
                 {sorted.map((p) => {
                   return (
                     <tr key={p.id} className="border-t border-line align-middle">
-                      <td className="py-2 pl-4 font-medium sm:pl-5">{p.displayName}</td>
+                      <td className="py-2 pl-4 font-medium sm:pl-5"><span className="inline-flex items-center gap-1.5">{p.displayName}{isHost(p, tour) && <HostBadge />}</span></td>
                       <td className="py-2 pr-3">
                         {drawn
                           ? <TeamInput p={p} onSave={saveTeam(p)} disabled={closed} duplicate={!!p.team && dups.has(p.team.toLowerCase())} />

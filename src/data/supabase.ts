@@ -14,6 +14,7 @@ function fail(error: PostgrestError | { message: string; code?: string } | null)
   let message = error?.message ?? 'Unexpected error';
   if (code === '42501' && /row-level security/i.test(message)) message = 'You do not have permission to do that.';
   if (code === '23505' && /participants_(tag|name)_unique/.test(message)) message = 'This name is already registered.';
+  if (code === '23505' && /participants_user_unique/.test(message)) message = 'You are already in this tournament.';
   if (code === '23505' && /profiles_nickname_unique/.test(message)) message = 'This nickname is already taken.';
   if (code === '23505' && /participants_application_code_unique/.test(message)) message = 'Please try again.';
   if (code === 'PGRST116') message = 'Not found.';
@@ -152,9 +153,17 @@ export function createSupabaseService(url: string, anonKey: string): DataService
     },
 
     async addParticipant(tournamentId, input) {
+      let userId: string | null = null;
+      if (input.self) {
+        const { data } = await sb.auth.getUser();
+        userId = data.user?.id ?? null;
+        if (!userId) fail({ message: 'Sign in again to add yourself.' });
+        const mine = check(await sb.from('participants').select('id').eq('tournament_id', tournamentId).eq('user_id', userId)) as unknown[];
+        if (mine.length) fail({ message: 'You are already in this tournament.' });
+      }
       const row = check(await sb.from('participants').insert({
         tournament_id: tournamentId, display_name: input.displayName.trim(), gamertag: input.displayName.trim(),
-        seed: input.seed ?? null,
+        seed: input.seed ?? null, user_id: userId,
       }).select('*').single()) as ParticipantRow;
       if (input.contact?.trim()) {
         check(await sb.from('participant_contacts').insert({ participant_id: row.id, tournament_id: tournamentId, contact: input.contact.trim() }));

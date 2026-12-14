@@ -1,5 +1,5 @@
 import { AlertTriangle } from 'lucide-react';
-import { TeamLine, type NameMap } from '@/components/matches/MatchCard';
+import { HostBadge, TeamLine, type NameMap } from '@/components/matches/MatchCard';
 import { Badge, Card } from '@/components/ui/primitives';
 import type { GroupTable as GroupTableData } from '@/engine';
 import { t, tr } from '@/i18n';
@@ -44,12 +44,13 @@ export function GroupTable({ table, names, advance }: { table: GroupTableData; n
               const p = names.get(r.participantId);
               return (
                 <tr key={r.participantId} className={cn('border-t border-line', r.rank === advance && 'border-b border-b-accent/30')}>
-                  <td className="py-2 pl-4">
+                  <td className={cn('py-2 pl-4', p?.isHost && 'shadow-[inset_3px_0_0_var(--color-accent)]')}>
                     <span className={cn('grid h-6 w-6 place-items-center rounded text-xs font-semibold tabular', r.inQualifyingZone ? 'bg-accent/15 text-accent' : 'text-muted')}>{r.rank}</span>
                   </td>
                   <td className="max-w-0 py-2 pr-2">
                     <div className="flex items-center gap-2">
                       <span className="truncate font-medium">{p?.displayName ?? t('Unknown')}</span>
+                      {p?.isHost && <HostBadge />}
                       {r.qualification === 'qualified' && <Badge tone="accent" className="hidden px-1.5 py-0 sm:inline-flex" >{t('Q')}</Badge>}
                       {s.complete && r.decidedByFallback && <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-warning" aria-label={t('Tied on every criterion; ordered by seed or registration')} />}
                     </div>

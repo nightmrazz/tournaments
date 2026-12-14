@@ -221,3 +221,11 @@ export function stageProgress(b: TournamentBundle): StageStep[] {
   const firstOpen = done.findIndex((d) => !d);
   return steps.map((s, i) => ({ ...s, state: done[i] ? 'done' : i === firstOpen ? 'current' : 'upcoming' }));
 }
+
+/**
+ * True when this entry belongs to the tournament's owner (the organizer plays in their own event).
+ * Based on the linked account, never on the name, so nobody can claim the mark by copying a nickname.
+ */
+export function isHost(p: Pick<Participant, 'userId'>, t: Pick<Tournament, 'ownerId'>): boolean {
+  return p.userId !== null && p.userId === t.ownerId;
+}

@@ -70,7 +70,8 @@ export interface DataService {
   /** Self-registration by the signed-in user (or anonymous in local mode). */
   register(tournamentId: string, input: RegistrationInput): Promise<Participant>;
   /** Organizer adds a participant manually. New participants never have a team; teams are assigned after the draw. */
-  addParticipant(tournamentId: string, input: RegistrationInput & { seed?: number | null }): Promise<Participant>;
+  /** self: link the entry to the signed-in organizer's own account (they play in their own tournament). */
+  addParticipant(tournamentId: string, input: RegistrationInput & { seed?: number | null; self?: boolean }): Promise<Participant>;
   updateParticipant(participantId: string, patch: ParticipantPatch): Promise<void>;
   removeParticipant(participantId: string): Promise<void>;
   listContacts(tournamentId: string): Promise<ParticipantContact[]>;

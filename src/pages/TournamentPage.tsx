@@ -39,7 +39,7 @@ function Fact({ icon, label, children }: { icon: ReactNode; label: string; child
 function Overview({ b }: { b: TournamentBundle }) {
   const tour = b.tournament;
   const s = tour.settings;
-  const names = nameMap(b.participants);
+  const names = nameMap(b.participants, b.tournament.ownerId);
   const counts = capacityOf(b);
   const confirmedCount = counts.confirmed;
   const free = Math.max(0, tour.maxParticipants - counts.holding);

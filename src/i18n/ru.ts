@@ -799,6 +799,13 @@ export const ru: Record<string, string> = {
   'Generate fixtures to start the tournament': 'Чтобы начать турнир, составьте расписание.',
   'All knockout matches must be completed first': 'Сначала нужно сыграть все матчи плей-офф.',
   'Reset fixtures before reopening registration': 'Сбросьте расписание, прежде чем снова открывать регистрацию.',
+  // Organizer playing in their own tournament (CEO mark)
+  'Tournament organizer': 'Организатор турнира',
+  'This is me — I play in my own tournament': 'Это я — играю в своём турнире',
+  'The entry is linked to your account and shows the CEO mark in tables, matches and the bracket.': 'Запись привязывается к вашему аккаунту, и в таблицах, матчах и сетке рядом с ником появится отметка CEO.',
+  'You are already in this tournament.': 'Вы уже участвуете в этом турнире.',
+  'Sign in again to add yourself.': 'Войдите заново, чтобы добавить себя.',
+  'An entry can only be linked to your own account.': 'Запись можно привязать только к своему аккаунту.',
 };
 
 /** Messages that contain numbers or names. Matched in order; first hit wins. */

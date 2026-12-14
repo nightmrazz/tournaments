@@ -127,6 +127,8 @@ export interface Participant {
   seed: number | null;
   userId: string | null;
   createdAt: string;
+  /** Set by nameMap(): this entry is the tournament owner's own (shows the CEO mark). Not stored. */
+  isHost?: boolean;
 }
 
 export interface ParticipantContact {
