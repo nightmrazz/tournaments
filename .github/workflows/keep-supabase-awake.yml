@@ -30,12 +30,18 @@ jobs:
             echo "::error::Add SUPABASE_URL and SUPABASE_ANON_KEY in Settings → Secrets and variables → Actions."
             exit 1
           fi
-          status=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 20 --max-time 60 \
+          host=$(printf '%s' "$SUPABASE_URL" | sed -E 's#^(https?://[^/]+).*#\1#')
+          if [ "$host" != "${SUPABASE_URL%/}" ]; then
+            echo "::warning::SUPABASE_URL should be only the project address (https://xxxx.supabase.co); the extra path is ignored."
+          fi
+          SUPABASE_URL="$host"
+          status=$(curl -sS -o body.txt -w '%{http_code}' --retry 3 --retry-delay 20 --max-time 60 \
             "${SUPABASE_URL%/}/rest/v1/tournaments?select=id&limit=1" \
             -H "apikey: $SUPABASE_ANON_KEY" \
             -H "Authorization: Bearer $SUPABASE_ANON_KEY")
           echo "Supabase answered HTTP $status"
           if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "Response: $(head -c 400 body.txt)"
             echo "::error::Supabase did not answer normally (HTTP $status). If the project is paused, restore it in the Supabase dashboard."
             exit 1
           fi
