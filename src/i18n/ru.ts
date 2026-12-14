@@ -694,6 +694,10 @@ export const ru: Record<string, string> = {
   'Capacity must satisfy minimum ≤ target ≤ maximum': 'Должно выполняться: минимум ≤ цель ≤ максимум.',
   'Reservation time must be between 1 minute and 7 days.': 'Время брони — от 1 минуты до 7 дней.',
   'Application not found.': 'Заявка не найдена.',
+  'Groups are chosen after registration closes': 'Группы выбираются после закрытия регистрации',
+  'The number of groups and how many advance depend on how many players actually confirm. After closing registration, pick the final format in Stage control — the site suggests options that fit exactly.':
+    'Количество групп и число выходящих зависят от того, сколько игроков подтвердят участие. После закрытия регистрации выберите итоговый формат в «Управлении этапами» — сайт предложит подходящие варианты.',
+  'Until then the plan for {max} players is {g} groups, top {a} advance.': 'Пока что план на {max} игроков: групп — {g}, из группы выходят {a}.',
   'Registration not found or already cancelled.': 'Регистрация не найдена или уже отменена.',
   'Name: 2–32 characters.': 'Имя: от 2 до 32 символов.',
   'Registration is still open. Close it before the draw.': 'Регистрация ещё открыта. Закройте её перед жеребьёвкой.',

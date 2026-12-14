@@ -27,8 +27,7 @@ test('organizer runs a complete tournament', async ({ page }) => {
   await page.goto('/admin/tournaments/new');
   await page.getByLabel('Tournament name').fill('E2E Spring Cup');
   await page.getByLabel('Maximum participants').fill('8');
-  await page.getByLabel('Number of groups').fill('2');
-  await page.getByLabel('Qualifiers per group').fill('2');
+  await expect(page.getByText('Until then the plan for 8 players is 2 groups, top 2 advance.')).toBeVisible();
   await page.getByRole('button', { name: 'Create draft' }).click();
   await expect(page.getByRole('heading', { name: 'E2E Spring Cup' })).toBeVisible();
   await page.getByRole('button', { name: 'Publish & open registration' }).click();

@@ -4,8 +4,8 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Alert, Button, Card, CardHeader, Checkbox, Field, Input, Select, Textarea } from '@/components/ui/primitives';
 import type { TournamentInput } from '@/data';
-import { groupConfigProblems, knockoutShapeNote, newSeed } from '@/engine';
-import { t, tr } from '@/i18n';
+import { groupConfigProblems, newSeed, suggestFormats } from '@/engine';
+import { t } from '@/i18n';
 import { errorMessage, fromLocalInput, toLocalInput } from '@/lib/utils';
 import { DEFAULT_SETTINGS, type Tiebreaker, type Tournament } from '@/types/domain';
 
@@ -92,6 +92,17 @@ function defaults(tour?: Tournament): FormValues {
   };
 }
 
+/**
+ * Group structure saved with the tournament before the real participant count is known: the stored
+ * values if they still fit the maximum, otherwise the best-fitting suggestion. The organizer sets the
+ * final structure in Stage control after registration closes.
+ */
+function provisionalGroups(max: number, groupCount: number, advancePerGroup: number): { groupCount: number; advancePerGroup: number } {
+  if (groupCount > 0 && advancePerGroup > 0 && !groupConfigProblems(max, { groupCount, advancePerGroup }).length) return { groupCount, advancePerGroup };
+  const best = suggestFormats(max).find((o) => o.format === 'groups_knockout');
+  return best ? { groupCount: best.groupCount, advancePerGroup: best.advancePerGroup } : { groupCount: Math.max(1, groupCount), advancePerGroup: Math.max(1, advancePerGroup) };
+}
+
 function pickStructure(d: FormValues) {
   const { format, maxParticipants, groupCount, advancePerGroup, pointsWin, pointsDraw, pointsLoss, tiebreakPreset, doubleRoundRobin, thirdPlaceMatch, walkoverGoals } = d;
   return { format, maxParticipants, groupCount, advancePerGroup, pointsWin, pointsDraw, pointsLoss, tiebreakPreset, doubleRoundRobin, thirdPlaceMatch, walkoverGoals };
@@ -120,9 +131,7 @@ export function TournamentForm({ initial, locked, onSubmit, submitLabel }: {
   const { register, handleSubmit, watch, formState: { errors, isSubmitting, isDirty } } = useForm<FormValues>({ resolver: zodResolver(makeSchema()), defaultValues: defaults(initial) });
   const v = watch();
   const num = { valueAsNumber: true } as const;
-  const problems = v.format === 'groups_knockout' ? groupConfigProblems(v.maxParticipants || 0, { groupCount: v.groupCount || 0, advancePerGroup: v.advancePerGroup || 0 }) : [];
-  const qualifiers = (v.groupCount || 0) * (v.advancePerGroup || 0);
-  const shape = v.format === 'groups_knockout' && qualifiers >= 2 ? knockoutShapeNote(qualifiers) : null;
+  const provisional = provisionalGroups(v.maxParticipants || 0, v.groupCount, v.advancePerGroup);
 
   const submit = async (values: FormValues) => {
     setError(null);
@@ -134,7 +143,8 @@ export function TournamentForm({ initial, locked, onSubmit, submitLabel }: {
         startsAt: fromLocalInput(f.startsAt), registrationDeadline: fromLocalInput(f.registrationDeadline),
         format: f.format, maxParticipants: f.maxParticipants,
         settings: {
-          groupCount: f.groupCount, advancePerGroup: f.advancePerGroup, pointsWin: f.pointsWin, pointsDraw: f.pointsDraw, pointsLoss: f.pointsLoss,
+          ...(locked ? { groupCount: f.groupCount, advancePerGroup: f.advancePerGroup } : provisionalGroups(f.maxParticipants, f.groupCount, f.advancePerGroup)),
+          pointsWin: f.pointsWin, pointsDraw: f.pointsDraw, pointsLoss: f.pointsLoss,
           tiebreakers: TIEBREAK_PRESETS[f.tiebreakPreset].order, doubleRoundRobin: f.doubleRoundRobin, thirdPlaceMatch: f.thirdPlaceMatch,
           walkoverGoals: f.walkoverGoals, requireContact: f.requireContact, stations: f.stations,
           drawSeed: initial?.settings.drawSeed ?? newSeed(),
@@ -184,8 +194,12 @@ export function TournamentForm({ initial, locked, onSubmit, submitLabel }: {
             <Field label={t('Maximum participants')} error={errors.maxParticipants?.message}>{(p) => <Input {...p} type="number" min={2} {...register('maxParticipants', num)} />}</Field>
             {v.format === 'groups_knockout' && (
               <>
-                <Field label={t('Number of groups')} error={errors.groupCount?.message}>{(p) => <Input {...p} type="number" min={1} {...register('groupCount', num)} />}</Field>
-                <Field label={t('Qualifiers per group')} error={errors.advancePerGroup?.message} hint={qualifiers >= 2 ? t('{n} players reach the knockout', { n: qualifiers }) : undefined}>{(p) => <Input {...p} type="number" min={1} {...register('advancePerGroup', num)} />}</Field>
+                <div className="sm:col-span-2">
+                  <Alert tone="info" title={t('Groups are chosen after registration closes')}>
+                    {t('The number of groups and how many advance depend on how many players actually confirm. After closing registration, pick the final format in Stage control — the site suggests options that fit exactly.')}
+                    {provisional.groupCount > 0 && <> {t('Until then the plan for {max} players is {g} groups, top {a} advance.', { max: v.maxParticipants, g: provisional.groupCount, a: provisional.advancePerGroup })}</>}
+                  </Alert>
+                </div>
                 <div className="grid grid-cols-3 gap-3 sm:col-span-2">
                   <Field label={t('Win')} error={errors.pointsWin?.message}>{(p) => <Input {...p} type="number" min={0} {...register('pointsWin', num)} />}</Field>
                   <Field label={t('Draw')} error={errors.pointsDraw?.message}>{(p) => <Input {...p} type="number" min={0} {...register('pointsDraw', num)} />}</Field>
@@ -203,13 +217,6 @@ export function TournamentForm({ initial, locked, onSubmit, submitLabel }: {
             )}
             <div className="sm:col-span-2"><Checkbox label={t('Third-place match')} description={t('Semi-final losers play for third place.')} {...register('thirdPlaceMatch')} /></div>
             <Field label={t('Walkover score')} error={errors.walkoverGoals?.message} hint={t('Recorded as {n}–0', { n: v.walkoverGoals || 3 })}>{(p) => <Input {...p} type="number" min={1} {...register('walkoverGoals', num)} />}</Field>
-            {(problems.length > 0 || shape) && (
-              <div className="sm:col-span-2">
-                {problems.length > 0
-                  ? <Alert tone="warning" title={t('This configuration cannot be played at full capacity')}>{problems.map(tr).join(' ')}</Alert>
-                  : <Alert tone="info" title={t('Knockout shape')}>{tr(shape ?? '')}</Alert>}
-              </div>
-            )}
           </fieldset>
         )}
       </Card>

@@ -9,3 +9,4 @@ playwright-report
 # Local secrets and private files: everything in private/ except its README
 private/*
 !private/README.md
+.vite
