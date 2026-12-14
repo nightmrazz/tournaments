@@ -63,8 +63,14 @@ export function AdminDashboardPage() {
   const qc = useQueryClient();
   const toast = useToast();
   const [demoBusy, setDemoBusy] = useState(false);
+  const confirm = useConfirm();
 
   const demo = async () => {
+    if (service.mode === 'supabase' && !(await confirm({
+      title: t('Create a demo tournament?'),
+      body: t('It gets 16 fictional players and closed registration, so you can try the draw, results and bracket. Like any published tournament it is visible to everyone on the site, marked "(sample data)". Delete it from this dashboard when you are done.'),
+      confirmLabel: t('Create demo'),
+    }))) return;
     setDemoBusy(true);
     try {
       const tour = await createDemoTournament();
@@ -85,7 +91,7 @@ export function AdminDashboardPage() {
           <p className="mt-1 text-muted">{t('Tournaments you own or manage, including unpublished drafts.')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {service.mode === 'local' && <Button onClick={demo} loading={demoBusy}><FlaskConical className="h-4 w-4" />{t('Create demo tournament')}</Button>}
+          {<Button onClick={demo} loading={demoBusy}><FlaskConical className="h-4 w-4" />{t('Create demo tournament')}</Button>}
           {newButton}
         </div>
       </div>

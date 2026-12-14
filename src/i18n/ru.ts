@@ -806,6 +806,9 @@ export const ru: Record<string, string> = {
   'You are already in this tournament.': 'Вы уже участвуете в этом турнире.',
   'Sign in again to add yourself.': 'Войдите заново, чтобы добавить себя.',
   'An entry can only be linked to your own account.': 'Запись можно привязать только к своему аккаунту.',
+  'Create a demo tournament?': 'Создать демо-турнир?',
+  'It gets 16 fictional players and closed registration, so you can try the draw, results and bracket. Like any published tournament it is visible to everyone on the site, marked "(sample data)". Delete it from this dashboard when you are done.': 'В нём будет 16 вымышленных игроков и закрытая регистрация — можно попробовать жеребьёвку, результаты и сетку. Как любой опубликованный турнир, он виден всем на сайте с пометкой «(пример)». Когда закончите, удалите его в этом кабинете.',
+  'Create demo': 'Создать демо',
 };
 
 /** Messages that contain numbers or names. Matched in order; first hit wins. */

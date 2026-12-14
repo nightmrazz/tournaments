@@ -380,6 +380,21 @@ describe('organizer playing in their own tournament (CEO mark)', () => {
   });
 });
 
+describe('demo tournament from the organizer dashboard (live site)', () => {
+  it('an organizer can create it: draft → 16 confirmed players → registration closed, then delete it', async () => {
+    const r = await as(ORGANIZER, (tx) => tx.query<{ id: string }>(
+      `insert into tournaments (name, format, max_participants, settings, owner_id) values ('Demo Campus Cup (sample data)', 'groups_knockout', 16, '{"groupCount":4,"advancePerGroup":2}'::jsonb, $1) returning id`, [ORGANIZER]));
+    const id = r.rows[0].id;
+    for (let i = 1; i <= 16; i++)
+      await as(ORGANIZER, (tx) => tx.query('insert into participants (tournament_id, display_name, gamertag, seed) values ($1, $2, $2, $3)', [id, `Demo Player ${i}`, i <= 4 ? i : null]));
+    await as(ORGANIZER, (tx) => tx.query(`update tournaments set status = 'registration_closed' where id = $1`, [id]));
+    const pub = await as('anon', (tx) => tx.query<{ n: number }>(`select count(*)::int as n from participants where tournament_id = $1 and payment_status = 'confirmed'`, [id]));
+    expect(pub.rows[0].n).toBe(16);
+    await as(ORGANIZER, (tx) => tx.query('delete from tournaments where id = $1', [id]));
+    expect((await db.query('select 1 from tournaments where id = $1', [id])).rows).toHaveLength(0);
+  });
+});
+
 describe('nicknames', () => {
   it('are unique, validated, and changeable by their owner only', async () => {
     await as(players[0], (tx) => tx.query(`update profiles set display_name = 'Temcch_Pro' where id = $1`, [players[0]]));
