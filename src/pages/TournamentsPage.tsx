@@ -40,7 +40,7 @@ export function TournamentsPage() {
   return (
     <PageContainer className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">{t('Tournaments')}</h1>
+        <h1 className="text-4xl font-bold sm:text-5xl">{t('Tournaments')}</h1>
         <p className="mt-1 text-muted">{t('Find an event to join or follow live.')}</p>
       </div>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto]" role="search">

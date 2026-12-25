@@ -61,7 +61,7 @@ export function Score({ m }: { m: Match }) {
   return (
     <div className="flex w-20 shrink-0 flex-col items-center">
       <div className={cn(
-        'flex h-9 min-w-16 items-center justify-center gap-1.5 rounded-md px-2 font-mono text-base font-semibold tabular',
+        'flex h-9 min-w-16 items-center justify-center gap-1.5 rounded-[10px] px-2 font-mono text-base font-semibold tabular',
         has ? 'bg-surface-3' : 'border border-dashed border-line text-subtle',
         m.status === 'in_progress' && 'text-info',
       )} aria-label={has ? t('Score {home} to {away}', { home: m.homeScore ?? 0, away: m.awayScore ?? 0 }) : t('No score yet')}>
@@ -79,7 +79,7 @@ export function MatchCard({ m, names, label, onEdit }: { m: Match; names: NameMa
   const awayWon = m.status === 'completed' && !!m.winnerId && m.winnerId === m.awayId;
   const tbd = t('TBD');
   return (
-    <div className={cn('rounded-[var(--radius-control)] border border-line bg-surface px-3 py-2.5', m.status === 'cancelled' && 'opacity-60')} data-testid="match-card">
+    <div className={cn('rounded-2xl border border-line bg-surface px-4 py-3 shadow-card', m.status === 'cancelled' && 'opacity-60')} data-testid="match-card">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-subtle">
         <span className="flex items-center gap-3">
           {label && <span className="font-medium text-muted">{label}</span>}
@@ -92,7 +92,7 @@ export function MatchCard({ m, names, label, onEdit }: { m: Match; names: NameMa
             <button
               onClick={() => onEdit(m)}
               disabled={!m.homeId || !m.awayId}
-              className="inline-flex h-8 items-center gap-1 rounded-md border border-line px-2 text-xs font-medium text-muted hover:border-accent/50 hover:text-accent disabled:opacity-40"
+              className="pressable inline-flex h-8 items-center gap-1 rounded-full bg-accent/10 px-3 text-xs font-semibold text-accent hover:bg-accent/18 disabled:opacity-40"
               aria-label={t('Edit match {home} versus {away}', { home: names.get(m.homeId ?? '')?.displayName ?? tbd, away: names.get(m.awayId ?? '')?.displayName ?? tbd })}
             >
               <Pencil className="h-3.5 w-3.5" aria-hidden />{t('Edit')}

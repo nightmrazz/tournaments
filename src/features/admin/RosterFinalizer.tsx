@@ -73,7 +73,7 @@ export function RosterFinalizer({ b }: { b: TournamentBundle }) {
         </ul>
       )}
 
-      <div className="rounded-md border border-line bg-surface-2 p-3">
+      <div className="rounded-[var(--radius-control)] border border-line bg-surface-2 p-3">
         <p className="mb-2 font-semibold text-fg">{t('Final format')}</p>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label={t('Format')}>
@@ -105,7 +105,7 @@ export function RosterFinalizer({ b }: { b: TournamentBundle }) {
                 const active = o.format === tour.format && (o.format === 'single_elimination' || (o.groupCount === s.groupCount && o.advancePerGroup === s.advancePerGroup));
                 return (
                   <button key={`${o.format}-${o.groupCount}-${o.advancePerGroup}`} onClick={() => save(o)} disabled={saving || active}
-                    className={cn('rounded-md border px-2.5 py-1.5 text-left text-xs transition-colors', active ? 'border-accent/60 text-fg' : 'border-line text-muted hover:border-line-strong hover:text-fg')}>
+                    className={cn('rounded-[var(--radius-control)] border px-2.5 py-1.5 text-left text-xs transition-colors', active ? 'border-accent/60 text-fg' : 'border-line text-muted hover:border-line-strong hover:text-fg')}>
                     <span className="font-medium">{t(FORMAT_LABEL[o.format])}</span>{o.format === 'groups_knockout' && <span className="ml-1"><span className="font-mono">{o.label}</span> ({tr(roundName((o.groupCount * o.advancePerGroup) / 2))})</span>}
                     {o.format === 'single_elimination' && o.label && <span className="ml-1">{tr(o.label)}</span>}
                     {active && <span className="ml-1 text-accent">✓</span>}

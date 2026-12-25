@@ -1,8 +1,9 @@
 import { Minus, Plus } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { NameMap } from '@/components/matches/MatchCard';
 import { Dialog, useConfirm, useToast } from '@/components/ui/overlay';
 import { Alert, Button, Field, Input, Select } from '@/components/ui/primitives';
+import { Thumb } from '@/components/ui/thumb';
 import { AppError } from '@/data';
 import { MAX_GOALS, type MatchChange } from '@/engine';
 import { useTournamentActions } from '@/features/tournaments/queries';
@@ -28,7 +29,7 @@ function Stepper({ label, value, onChange }: { label: string; value: number; onC
 
 type Mode = 'result' | 'walkover' | 'schedule';
 
-export function MatchEditorDialog({ tournamentId, match, names, onClose }: { tournamentId: string; match: Match | null; names: NameMap; onClose: () => void }) {
+export function MatchEditorDialog({ tournamentId, match: initial, names, onClose }: { tournamentId: string; match: Match | null; names: NameMap; onClose: () => void }) {
   const actions = useTournamentActions(tournamentId);
   const confirm = useConfirm();
   const toast = useToast();
@@ -45,6 +46,7 @@ export function MatchEditorDialog({ tournamentId, match, names, onClose }: { tou
   const [clicked, setClicked] = useState('');
 
   useEffect(() => {
+    const match = initial;
     if (!match) return;
     setMode('result');
     setHome(match.homeScore ?? 0); setAway(match.awayScore ?? 0);
@@ -53,8 +55,12 @@ export function MatchEditorDialog({ tournamentId, match, names, onClose }: { tou
     setWhen(toLocalInput(match.scheduledAt)); setStation(match.station ?? '');
     setStatus(match.status === 'completed' ? 'scheduled' : match.status);
     setError(null);
-  }, [match]);
+  }, [initial]);
 
+  // Keep the last match while the dialog animates out.
+  const shown = useRef(initial);
+  if (initial) shown.current = initial;
+  const match = shown.current;
   if (!match) return null;
   const ko = match.stage === 'knockout';
   const needsPens = ko && home === away;
@@ -100,7 +106,7 @@ export function MatchEditorDialog({ tournamentId, match, names, onClose }: { tou
 
   return (
     <Dialog
-      open={!!match}
+      open={!!initial}
       onClose={onClose}
       title={t('{home} vs {away}', { home: hn, away: an })}
       description={ko ? t('Knockout match — a winner is required.') : t('Group match — draws allowed.')}
@@ -116,9 +122,10 @@ export function MatchEditorDialog({ tournamentId, match, names, onClose }: { tou
       }
     >
       <div className="space-y-4">
-        <div className="grid grid-cols-3 gap-1 rounded-[var(--radius-control)] bg-surface-2 p-1" role="radiogroup" aria-label={t('What to edit')}>
+        <div className="relative grid grid-cols-3 gap-1 rounded-full bg-surface-3 p-1" role="radiogroup" aria-label={t('What to edit')}>
+          <Thumb />
           {(['result', 'walkover', 'schedule'] as Mode[]).map((m) => (
-            <button key={m} role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={cn('h-9 rounded-md text-sm font-medium', mode === m ? 'bg-surface-3 text-fg' : 'text-muted hover:text-fg')}>
+            <button key={m} role="radio" aria-checked={mode === m} data-active={mode === m} onClick={() => setMode(m)} className={cn('pressable relative z-10 h-9 rounded-full text-sm font-medium', mode === m ? 'text-fg' : 'text-muted hover:text-fg')}>
               {m === 'result' ? t('Score') : m === 'walkover' ? t('Walkover') : t('Schedule')}
             </button>
           ))}

@@ -24,12 +24,12 @@ export function TournamentCard({ t: tour }: { t: TournamentSummary }) {
   const fill = Math.min(100, Math.round((tour.participantCount / tour.maxParticipants) * 100));
   return (
     <Link to={`/tournaments/${tour.id}`} className="group block rounded-[var(--radius-card)] focus-visible:outline-offset-4">
-      <Card className="flex h-full flex-col p-4 transition-colors duration-150 group-hover:border-line-strong group-hover:bg-surface-2">
+      <Card className="flex h-full flex-col p-5 transition-[scale,background-color] duration-300 ease-[var(--ease-spring)] group-hover:bg-surface-2 group-active:scale-[0.98] group-active:duration-75">
         <div className="flex items-start justify-between gap-3">
           <StatusBadge status={tour.status} />
           <span className="text-xs text-subtle">{t(FORMAT_LABEL[tour.format])}</span>
         </div>
-        <h3 className="mt-3 line-clamp-2 text-lg font-semibold leading-snug group-hover:text-accent">{tour.name}</h3>
+        <h3 className="mt-4 line-clamp-2 text-xl font-semibold leading-snug">{tour.name}</h3>
         <dl className="mt-3 space-y-1.5 text-sm text-muted">
           <div className="flex items-center gap-2"><CalendarDays className="h-4 w-4 shrink-0" aria-hidden /><dt className="sr-only">{t('Date')}</dt><dd>{formatDate(tour.startsAt)}{tour.startsAt && ` · ${formatTime(tour.startsAt)}`}</dd></div>
           {tour.venue && <div className="flex items-center gap-2"><MapPin className="h-4 w-4 shrink-0" aria-hidden /><dt className="sr-only">{t('Venue')}</dt><dd className="truncate">{tour.venue}</dd></div>}

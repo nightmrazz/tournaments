@@ -14,7 +14,7 @@ function Row({ title, items, loading, empty }: { title: string; items: Tournamen
   return (
     <section aria-label={title} className="space-y-3">
       <div className="flex items-end justify-between">
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="text-2xl font-bold">{title}</h2>
         <Link to="/tournaments" className="text-sm text-muted hover:text-accent">{t('View all')}</Link>
       </div>
       {loading ? (
@@ -46,30 +46,29 @@ export function HomePage() {
 
   return (
     <>
-      <section className="border-b border-line">
-        <PageContainer className="grid gap-8 py-10 sm:py-14 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">{t('EA SPORTS FC 27 · Local & campus events')}</p>
-            <h1 className="mt-3 text-4xl font-bold leading-[1.05] sm:text-5xl">{t('Run the bracket.')}<br /><span className="text-muted">{t('Not the spreadsheet.')}</span></h1>
-            <p className="mt-4 max-w-xl text-base text-muted">
-              {t('Registration, group draws, fixtures, live standings and knockout brackets for FC 27 tournaments — with results that update for every player in the room.')}
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link to="/tournaments"><Button variant="primary" size="lg">{t('Explore tournaments')}<ArrowRight className="h-4 w-4" aria-hidden /></Button></Link>
-              {canCreate && <Link to="/admin/tournaments/new"><Button variant="outline" size="lg"><Plus className="h-4 w-4" aria-hidden />{t('Create tournament')}</Button></Link>}
-            </div>
+      <section>
+        <PageContainer className="py-14 text-center sm:py-24">
+          <p className="text-sm font-semibold text-accent">{t('EA SPORTS FC 27 · Local & campus events')}</p>
+          <h1 className="mx-auto mt-3 max-w-4xl text-[clamp(2.5rem,7vw,4.5rem)] text-balance font-bold leading-[1.05] tracking-[-0.035em]">{t('Run the bracket.')}<br /><span className="text-muted">{t('Not the spreadsheet.')}</span></h1>
+          <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-muted">
+            {t('Registration, group draws, fixtures, live standings and knockout brackets for FC 27 tournaments — with results that update for every player in the room.')}
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link to="/tournaments"><Button variant="primary" size="lg">{t('Explore tournaments')}<ArrowRight className="h-4 w-4" aria-hidden /></Button></Link>
+            {canCreate && <Link to="/admin/tournaments/new"><Button variant="outline" size="lg"><Plus className="h-4 w-4" aria-hidden />{t('Create tournament')}</Button></Link>}
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <ul className="mt-14 grid gap-3 text-left md:grid-cols-3">
             {features.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4">
-                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden />
-                <div><p className="font-medium">{title}</p><p className="mt-1 text-sm text-muted">{text}</p></div>
+              <li key={title} className="rounded-[var(--radius-card)] border border-line bg-surface p-6 shadow-card">
+                <Icon className="h-7 w-7 text-accent" aria-hidden />
+                <p className="mt-4 text-lg font-semibold">{title}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">{text}</p>
               </li>
             ))}
           </ul>
         </PageContainer>
       </section>
-      <PageContainer className="space-y-10">
+      <PageContainer className="space-y-12 pb-16">
         {error ? (
           <Alert tone="danger" title={t('Could not load tournaments')} action={<Button size="sm" onClick={() => refetch()}>{t('Retry')}</Button>}>{errorMessage(error)}</Alert>
         ) : !isLoading && all.length === 0 ? (

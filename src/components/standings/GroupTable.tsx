@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 const formColor = { W: 'bg-success/80', D: 'bg-muted/60', L: 'bg-danger/70' };
 
 function Col({ abbr, title, className }: { abbr: string; title: string; className?: string }) {
-  return <th scope="col" className={cn('w-9 py-2 text-center font-medium', className)}><abbr title={t(title)}>{t(abbr)}</abbr></th>;
+  return <th scope="col" className={cn('w-9 px-2 py-2 text-center font-medium', className)}><abbr title={t(title)}>{t(abbr)}</abbr></th>;
 }
 
 export function GroupTable({ table, names, advance }: { table: GroupTableData; names: NameMap; advance: number }) {
@@ -27,7 +27,7 @@ export function GroupTable({ table, names, advance }: { table: GroupTableData; n
           <thead>
             <tr className="text-xs text-subtle">
               <th scope="col" className="w-8 py-2 pl-4 text-left font-medium">#</th>
-              <th scope="col" className="py-2 text-left font-medium">{t('Player')}</th>
+              <th scope="col" className="w-full py-2 text-left font-medium">{t('Player')}</th>
               <Col abbr="P" title="Played" />
               <Col abbr="W" title="Won" />
               <Col abbr="D" title="Drawn" className="hidden sm:table-cell" />

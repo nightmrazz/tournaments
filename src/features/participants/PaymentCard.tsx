@@ -144,16 +144,16 @@ export function PaymentCard({ participant: p, tournament, className, drawn = fal
           <li>
             <p className="font-semibold">{t('1. Pay the entry fee')}</p>
             {s.entryFee && <p className="mt-1 text-2xl font-bold text-accent">{s.entryFee}</p>}
-            {s.paymentDetails && <p className="mt-2 whitespace-pre-line rounded-md border border-line bg-surface px-3 py-2 text-fg">{s.paymentDetails}</p>}
+            {s.paymentDetails && <p className="mt-2 whitespace-pre-line rounded-[var(--radius-control)] border border-line bg-surface px-3 py-2 text-fg">{s.paymentDetails}</p>}
           </li>
           <li>
             <p className="font-semibold">{t('2. Send the receipt to the organizer in Telegram')}</p>
             <p className="mt-1 text-muted">{t('Add your application ID to the message so the organizer knows who paid:')}</p>
-            <p className="mt-2 rounded-md border border-dashed border-line-strong bg-surface px-3 py-2 font-mono text-xs text-fg">{receiptMessage(p, tournament.name)}</p>
+            <p className="mt-2 rounded-[var(--radius-control)] border border-dashed border-line-strong bg-surface px-3 py-2 font-mono text-xs text-fg">{receiptMessage(p, tournament.name)}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {tg && (
                 <a href={`https://t.me/${encodeURIComponent(tg)}`} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-control)] bg-accent px-4 text-sm font-semibold text-accent-ink hover:bg-accent-strong">
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-accent-ink hover:bg-accent-strong">
                   <Send className="h-4 w-4" aria-hidden />{t('Send receipt in Telegram')} <span className="font-normal">@{tg}</span>
                 </a>
               )}

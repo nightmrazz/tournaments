@@ -1,8 +1,9 @@
 import { HardDrive, LogIn, LogOut, Menu, Trophy, X } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/primitives';
 import { useToast } from '@/components/ui/overlay';
+import { Thumb } from '@/components/ui/thumb';
 import { service } from '@/data';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { ApplicationNotifier } from '@/features/participants/ApplicationNotifier';
@@ -24,18 +25,20 @@ export function Logo({ className }: { className?: string }) {
 export function LanguageSwitch() {
   const { lang, setLang } = useLanguage();
   return (
-    <div role="group" aria-label={t('Interface language')} className="flex h-9 items-center rounded-[var(--radius-control)] border border-line bg-surface p-0.5">
+    <div role="group" aria-label={t('Interface language')} className="relative flex h-9 items-center rounded-full bg-surface-3 p-0.5">
+      <Thumb />
       {LANGS.map((l) => (
         <button
           key={l}
           type="button"
           lang={l}
           aria-pressed={lang === l}
+          data-active={lang === l}
           aria-label={l === 'ru' ? 'Русский' : 'English'}
           onClick={() => setLang(l)}
           className={cn(
-            'h-8 min-w-10 rounded-md px-2 text-xs font-semibold uppercase tracking-wide transition-colors',
-            lang === l ? 'bg-accent text-accent-ink' : 'text-muted hover:text-fg',
+            'pressable relative z-10 h-8 min-w-10 rounded-full px-2 text-xs font-semibold uppercase tracking-wide',
+            lang === l ? 'text-fg' : 'text-muted hover:text-fg',
           )}
         >
           {l}
@@ -46,7 +49,7 @@ export function LanguageSwitch() {
 }
 
 const navCls = ({ isActive }: { isActive: boolean }) =>
-  cn('rounded-md px-3 py-2 text-sm font-medium transition-colors', isActive ? 'text-fg bg-surface-2' : 'text-muted hover:text-fg');
+  cn('pressable rounded-full px-3.5 py-2 text-sm font-medium', isActive ? 'text-fg bg-surface-3' : 'text-muted hover:text-fg');
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, isOrganizer } = useAuth();
@@ -54,7 +57,24 @@ export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const toast = useToast();
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => setOpen(false), [location.pathname]);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  // The menu closes on Escape or a press anywhere outside the header.
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => { if (!header.current?.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [open]);
 
   const signOut = async () => {
     await service.auth.signOut();
@@ -88,7 +108,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {t('Local mode — data is saved only in this browser and there is no sign-in or access control. Configure Supabase for real use.')}
         </div>
       )}
-      <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">
+      <header ref={header} data-scrolled={scrolled} className="chrome sticky top-0 z-30">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4">
           <div className="flex items-center gap-6">
             <Logo />
@@ -102,12 +122,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Button>
           </div>
         </div>
-        {open && (
-          <nav id="mobile-nav" aria-label={t('Main')} className="flex flex-col gap-1 border-t border-line px-4 py-3 md:hidden">
-            {links}
-            {account && <div className="pt-2">{account}</div>}
-          </nav>
-        )}
+        <nav id="mobile-nav" aria-label={t('Main')} data-open={open} className="popover material shadow-float absolute right-3 top-14 flex w-64 flex-col gap-1 rounded-[22px] p-2 md:hidden">
+          {links}
+          {account && <div className="px-1 pt-2">{account}</div>}
+        </nav>
       </header>
       <ApplicationNotifier />
       <main id="main" className="flex-1">{children}</main>

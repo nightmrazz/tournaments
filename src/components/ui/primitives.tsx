@@ -10,15 +10,15 @@ type Size = 'sm' | 'md' | 'lg' | 'icon';
 
 const variants: Record<Variant, string> = {
   primary: 'bg-accent text-accent-ink hover:bg-accent-strong font-semibold',
-  secondary: 'bg-surface-3 text-fg hover:bg-line-strong border border-line',
-  outline: 'border border-line-strong text-fg hover:border-accent/60 hover:text-accent',
+  secondary: 'bg-surface-3 text-fg hover:brightness-110',
+  outline: 'bg-accent/10 text-accent hover:bg-accent/18',
   ghost: 'text-muted hover:text-fg hover:bg-surface-2',
-  danger: 'bg-danger/10 text-danger border border-danger/40 hover:bg-danger/20',
+  danger: 'bg-danger/12 text-danger hover:bg-danger/20',
 };
 const sizes: Record<Size, string> = {
   sm: 'h-9 px-3 text-sm gap-1.5',
   md: 'h-10 px-4 text-sm gap-2',
-  lg: 'h-12 px-5 text-base gap-2',
+  lg: 'h-12 px-6 text-base gap-2',
   icon: 'h-10 w-10 justify-center',
 };
 
@@ -39,7 +39,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex items-center justify-center rounded-[var(--radius-control)] font-medium whitespace-nowrap transition-colors',
+        'pressable inline-flex items-center justify-center rounded-full font-medium whitespace-nowrap',
         'disabled:pointer-events-none disabled:opacity-50',
         variants[variant], sizes[size], className,
       )}
@@ -54,7 +54,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 /* ------------------------------------------------------------------ Card */
 
 export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-[var(--radius-card)] border border-line bg-surface', className)} {...rest} />;
+  return <div className={cn('rounded-[var(--radius-card)] border border-line bg-surface shadow-card', className)} {...rest} />;
 }
 
 export function CardHeader({ title, description, action, className }: { title: ReactNode; description?: ReactNode; action?: ReactNode; className?: string }) {
@@ -73,17 +73,17 @@ export function CardHeader({ title, description, action, className }: { title: R
 
 type Tone = 'neutral' | 'accent' | 'info' | 'warning' | 'danger' | 'success';
 const tones: Record<Tone, string> = {
-  neutral: 'bg-surface-3 text-muted border-line',
-  accent: 'bg-accent/12 text-accent border-accent/30',
-  info: 'bg-info/10 text-info border-info/30',
-  warning: 'bg-warning/10 text-warning border-warning/30',
-  danger: 'bg-danger/10 text-danger border-danger/30',
-  success: 'bg-success/10 text-success border-success/30',
+  neutral: 'bg-surface-3 text-muted',
+  accent: 'bg-accent/12 text-accent',
+  info: 'bg-info/10 text-info',
+  warning: 'bg-warning/10 text-warning',
+  danger: 'bg-danger/10 text-danger',
+  success: 'bg-success/10 text-success',
 };
 
 export function Badge({ tone = 'neutral', className, children, dot }: { tone?: Tone; className?: string; children: ReactNode; dot?: boolean }) {
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium', tones[tone], className)}>
+    <span className={cn('inline-flex items-center gap-1.5 rounded-full border border-transparent px-2.5 py-0.5 text-xs font-medium', tones[tone], className)}>
       {dot && <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />}
       {children}
     </span>
@@ -93,7 +93,7 @@ export function Badge({ tone = 'neutral', className, children, dot }: { tone?: T
 /* ---------------------------------------------------------------- Fields */
 
 const control =
-  'w-full rounded-[var(--radius-control)] border border-line bg-surface-2 px-3 text-sm text-fg placeholder:text-subtle ' +
+  'w-full rounded-[var(--radius-control)] border border-line bg-surface-2 px-3.5 text-base text-fg sm:text-sm placeholder:text-subtle ' +
   'transition-colors hover:border-line-strong focus:border-accent/70 focus:outline-none focus-visible:outline-none ' +
   'aria-[invalid=true]:border-danger disabled:opacity-60';
 
@@ -143,7 +143,7 @@ export function Checkbox({ label, description, ...rest }: InputHTMLAttributes<HT
 /* ------------------------------------------------------- Feedback blocks */
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('relative overflow-hidden rounded-md bg-surface-2 before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_1.4s_infinite] before:bg-gradient-to-r before:from-transparent before:via-white/5 before:to-transparent', className)} aria-hidden />;
+  return <div className={cn('relative overflow-hidden rounded-md bg-surface-2 before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_1.4s_infinite] before:bg-gradient-to-r before:from-transparent before:via-fg/5 before:to-transparent', className)} aria-hidden />;
 }
 
 export function EmptyState({ icon, title, description, action, className }: { icon?: ReactNode; title: string; description?: ReactNode; action?: ReactNode; className?: string }) {

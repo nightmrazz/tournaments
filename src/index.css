@@ -1,54 +1,172 @@
 @import 'tailwindcss';
 
-/* Design tokens — neutral graphite surfaces with a single calm blue accent. No glows or gradients:
-   hierarchy comes from contrast, weight and spacing. Status colours are muted so they inform
-   without shouting. Measured contrast on --color-bg: fg 16.5, muted 8.4, subtle 6.0 (4.6 on surface-3),
-   accent 7.6, danger 8.0, warning 10.7, info 10.1, success 10.3; accent-ink on accent 7.3. All ≥ 4.5:1. */
+/* Design tokens, after Apple's system palette: grouped backgrounds, translucent hairlines, one blue
+   accent. Dark is declared here; light follows the system setting below. Text colours keep ≥ 4.5:1
+   against the page and card surfaces in both schemes. */
 @theme {
-  --color-bg: #0e1013;
-  --color-surface: #15181c;
-  --color-surface-2: #1b1f24;
-  --color-surface-3: #23282e;
-  --color-line: #2b3138;
-  --color-line-strong: #3a414a;
-  --color-fg: #eceff3;
-  --color-muted: #a4adb8;
-  --color-subtle: #87919d;
-  --color-accent: #7aa2f7;
-  --color-accent-strong: #9ab8fa;
-  --color-accent-ink: #0b1426;
-  --color-danger: #f28b8b;
-  --color-warning: #e8bb6a;
-  --color-info: #7cc7e0;
-  --color-success: #7fcf9b;
+  --color-bg: #000000;
+  --color-surface: #1c1c1e;
+  --color-surface-2: #252527;
+  --color-surface-3: #333336;
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-strong: rgb(255 255 255 / 0.2);
+  --color-fg: #f5f5f7;
+  --color-muted: #aeaeb2;
+  --color-subtle: #98989d;
+  --color-accent: #409cff;
+  --color-accent-strong: #66b0ff;
+  --color-accent-ink: #00152e;
+  --color-danger: #ff6961;
+  --color-warning: #ffb340;
+  --color-info: #70d7ff;
+  --color-success: #30db5b;
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  /* The platform's own font ships optical sizing and tracking tables. */
+  --font-sans: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, sans-serif;
+  --font-display: system-ui, -apple-system, 'Segoe UI Variable Display', 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
 
-  --radius-card: 12px;
-  --radius-control: 8px;
+  --radius-card: 20px;
+  --radius-control: 12px;
+
+  /* A critically damped spring sampled into an easing curve. */
+  --ease-spring: linear(0, 0.104, 0.3, 0.5, 0.663, 0.783, 0.865, 0.918, 0.951, 0.972, 0.984, 0.991, 0.995, 1);
+}
+
+:root {
+  --material: rgb(28 28 30 / 0.72);
+  --material-edge: rgb(255 255 255 / 0.12);
+  --thumb: #48484c;
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 48px rgb(0 0 0 / 0.5);
+  --shadow-card: none;
+  --scrim: rgb(0 0 0 / 0.55);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-bg: #f5f5f7;
+    --color-surface: #ffffff;
+    --color-surface-2: #f2f2f5;
+    --color-surface-3: #e8e8ed;
+    --color-line: rgb(0 0 0 / 0.08);
+    --color-line-strong: rgb(0 0 0 / 0.18);
+    --color-fg: #1d1d1f;
+    --color-muted: #515154;
+    --color-subtle: #69696e;
+    --color-accent: #0066cc;
+    --color-accent-strong: #0055ab;
+    --color-accent-ink: #ffffff;
+    --color-danger: #bd0018;
+    --color-warning: #875000;
+    --color-info: #00647a;
+    --color-success: #146c2e;
+    --material: rgb(255 255 255 / 0.72);
+    --material-edge: rgb(255 255 255 / 0.7);
+    --thumb: #ffffff;
+    --shadow-float: 0 1px 2px rgb(0 0 0 / 0.08), 0 16px 48px rgb(0 0 0 / 0.18);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.04);
+    --scrim: rgb(0 0 0 / 0.3);
+  }
 }
 
 @layer base {
-  html { color-scheme: dark; }
+  :root { color-scheme: light dark; }
   body {
     @apply bg-bg text-fg font-sans antialiased;
-    font-feature-settings: 'cv11', 'ss01';
+    font-optical-sizing: auto;
   }
-  h1, h2, h3, h4 { @apply font-display tracking-tight; }
+  /* Tracking is size-specific: tighter as type grows, open for very small text. */
+  h1, h2, h3, h4 { @apply font-display; }
+  h1 { letter-spacing: -0.025em; line-height: 1.1; }
+  h2 { letter-spacing: -0.015em; }
+  h3 { letter-spacing: -0.008em; }
+  button, a, summary, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   ::selection { background: color-mix(in srgb, var(--color-accent) 35%, transparent); }
-  dialog::backdrop { background: rgb(0 0 0 / 0.7); backdrop-filter: blur(2px); }
-  input[type='datetime-local']::-webkit-calendar-picker-indicator { filter: invert(0.8); }
 }
 
 @utility tabular { font-variant-numeric: tabular-nums; }
 
-@keyframes shimmer { 100% { transform: translateX(100%); } }
-@keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-.animate-fade-in { animation: fade-in 160ms ease-out both; }
+/* Translucent floating layer: content scrolls underneath, the bright edge catches the light. */
+@utility material {
+  background: var(--material);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: inset 0 1px 0 var(--material-edge);
+}
+@utility shadow-float { box-shadow: var(--shadow-float), inset 0 1px 0 var(--material-edge); }
+@utility shadow-card { box-shadow: var(--shadow-card); }
 
+/* Feedback on the way down, a springy return on the way up. */
+@utility pressable {
+  transition: scale 350ms var(--ease-spring), background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+  &:active { scale: 0.97; transition-duration: 80ms; }
+}
+
+@layer components {
+  .thumb {
+    position: absolute; top: 0; left: 0; border-radius: 999px; background: var(--thumb);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.16), 0 1px 1px rgb(0 0 0 / 0.08); pointer-events: none;
+  }
+  .thumb[data-ready] { transition: transform 450ms var(--ease-spring), width 450ms var(--ease-spring); }
+
+  /* Header: invisible at the top, a material once content passes underneath. */
+  .chrome { transition: background-color 250ms ease, box-shadow 250ms ease; }
+  .chrome[data-scrolled='true'] {
+    background: var(--material);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: 0 1px 0 var(--color-line);
+  }
+
+  /* Menu grows out of the button that opened it, and goes back the same way. */
+  .popover {
+    transform-origin: top right; opacity: 0; scale: 0.9; visibility: hidden;
+    transition: opacity 180ms ease, scale 350ms var(--ease-spring), visibility 350ms;
+  }
+  .popover[data-open='true'] { opacity: 1; scale: 1; visibility: visible; }
+
+  /* Dialogs materialise (desktop) or rise as a sheet (phones). Closing frees input immediately,
+     and re-opening mid-way continues from the current position. */
+  .sheet {
+    opacity: 0; transform: translateY(8px) scale(0.95);
+    transition: opacity 220ms ease, transform 400ms var(--ease-spring), overlay 400ms allow-discrete, display 400ms allow-discrete;
+  }
+  .sheet[open] { opacity: 1; transform: none; }
+  .sheet::backdrop { background: transparent; transition: background-color 300ms ease, overlay 400ms allow-discrete, display 400ms allow-discrete; }
+  .sheet[open]::backdrop { background: var(--scrim); }
+  @starting-style {
+    .sheet[open] { opacity: 0; transform: translateY(8px) scale(0.95); }
+    .sheet[open]::backdrop { background: transparent; }
+  }
+  @media (width < 40rem) {
+    .sheet { opacity: 1; transform: translateY(100%); }
+    @starting-style { .sheet[open] { opacity: 1; transform: translateY(100%); } }
+  }
+
+  .toast { transition: opacity 220ms ease, transform 400ms var(--ease-spring); }
+  .toast[data-leaving='true'] { opacity: 0; transform: translateY(16px); }
+  @starting-style { .toast { opacity: 0; transform: translateY(16px); } }
+}
+
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+@keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes cross-fade { from { opacity: 0; } to { opacity: 1; } }
+.animate-fade-in { animation: fade-in 450ms var(--ease-spring) both; }
+
+/* Reduced motion keeps the feedback but drops travel and scaling: short cross-fades only. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { transition-property: opacity, color, background-color, border-color, overlay, display !important; transition-duration: 150ms !important; }
+  .sheet, .sheet[open], .toast, .popover { transform: none !important; scale: 1 !important; }
+  .sheet:not([open]) { opacity: 0; }
+  .animate-fade-in { animation: cross-fade 150ms ease both; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root { --material: var(--color-surface); }
+  .material, .chrome[data-scrolled='true'] { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+@media (prefers-contrast: more) {
+  :root { --material: var(--color-surface); --color-line: var(--color-fg); --color-line-strong: var(--color-fg); --color-subtle: var(--color-muted); }
 }

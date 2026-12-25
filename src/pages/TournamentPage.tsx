@@ -153,7 +153,7 @@ export function TournamentPage() {
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2"><StatusBadge status={tour.status} /><span className="text-sm text-muted">{t(FORMAT_LABEL[tour.format])}</span></div>
-          <h1 className="mt-2 break-words text-3xl font-bold sm:text-4xl">{tour.name}</h1>
+          <h1 className="mt-3 break-words text-4xl font-bold sm:text-5xl">{tour.name}</h1>
           <p className="mt-1 text-sm text-muted">{formatDate(tour.startsAt)}{tour.venue && ` · ${tour.venue}`} · <span className="tabular">{t('{count}/{max} players', { count: confirmedParticipants(b).length, max: tour.maxParticipants })}</span></p>
         </div>
         {canManage(tour) && <Link to={`/admin/tournaments/${tour.id}`}><Button variant="outline"><Settings2 className="h-4 w-4" aria-hidden />{t('Manage')}</Button></Link>}

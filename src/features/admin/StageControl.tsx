@@ -120,7 +120,7 @@ export function StageControl({ b }: { b: TournamentBundle }) {
                 {!previewOpen ? <Button variant="primary" size="sm" onClick={() => setPreviewOpen(true)}><Sparkles className="h-4 w-4" />{t('Preview bracket')}</Button> : (
                   <>
                     <ul className="grid gap-1.5 sm:grid-cols-2">
-                      {bracketPreview?.map((m) => <li key={m.id} className="rounded-md border border-line bg-surface-2 px-3 py-2 text-fg">{names.get(m.homeId ?? '')?.displayName} <span className="text-subtle">{t('vs')}</span> {names.get(m.awayId ?? '')?.displayName}</li>)}
+                      {bracketPreview?.map((m) => <li key={m.id} className="rounded-[var(--radius-control)] border border-line bg-surface-2 px-3 py-2 text-fg">{names.get(m.homeId ?? '')?.displayName} <span className="text-subtle">{t('vs')}</span> {names.get(m.awayId ?? '')?.displayName}</li>)}
                     </ul>
                     <div className="flex flex-wrap gap-2">
                       <Button size="sm" onClick={() => setSeed(newSeed())}><Shuffle className="h-4 w-4" />{t('Redraw')}</Button>
@@ -166,7 +166,7 @@ export function StageControl({ b }: { b: TournamentBundle }) {
                   <>
                     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" data-testid="draw-preview">
                       {draw?.groups?.map((g, i) => (
-                        <div key={i} className="rounded-md border border-line bg-surface-2 p-3">
+                        <div key={i} className="rounded-[var(--radius-control)] border border-line bg-surface-2 p-3">
                           <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-accent">{t('Group {letter}', { letter: groupLetter(i) })}</p>
                           <ul className="space-y-1 text-fg">{g.map((id) => <li key={id} className="truncate">{names.get(id)?.displayName}</li>)}</ul>
                           <p className="mt-2 text-xs text-subtle">{t('Matches: {n}', { n: roundRobinMatchCount(g.length, s.doubleRoundRobin) })}</p>

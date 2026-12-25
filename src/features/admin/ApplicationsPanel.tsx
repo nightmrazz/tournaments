@@ -48,7 +48,7 @@ function downloadCsv(name: string, csv: string) {
 
 function Stat({ label, value, tone }: { label: string; value: ReactNode; tone?: 'accent' | 'warning' }) {
   return (
-    <div className="rounded-md border border-line bg-surface-2 px-3 py-2">
+    <div className="rounded-[var(--radius-control)] border border-line bg-surface-2 px-3 py-2">
       <p className="text-xs text-subtle">{label}</p>
       <p className={cn('text-lg font-semibold tabular', tone === 'accent' && 'text-accent', tone === 'warning' && 'text-warning')}>{value}</p>
     </div>
@@ -188,7 +188,7 @@ export function ApplicationsPanel({ b, contactOf }: { b: TournamentBundle; conta
             const n = byStatus(f).length;
             return (
               <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
-                className={cn('h-9 rounded-md px-3 text-sm font-medium transition-colors', filter === f ? 'bg-surface-3 text-fg' : 'text-muted hover:text-fg')}>
+                className={cn('pressable h-9 rounded-full px-3.5 text-sm font-medium', filter === f ? 'bg-surface-3 text-fg' : 'text-muted hover:text-fg')}>
                 {t(REGISTRATION_STATUS_LABEL[f])} <span className="ml-1 tabular text-subtle">{n}</span>
               </button>
             );
@@ -196,9 +196,9 @@ export function ApplicationsPanel({ b, contactOf }: { b: TournamentBundle; conta
         </div>
 
         {!shown.length ? (
-          <p className="rounded-md border border-dashed border-line px-4 py-6 text-center text-sm text-muted">{t('No registrations here.')}</p>
+          <p className="rounded-[var(--radius-control)] border border-dashed border-line px-4 py-6 text-center text-sm text-muted">{t('No registrations here.')}</p>
         ) : (
-          <ul className="divide-y divide-line rounded-md border border-line" data-testid="applications">
+          <ul className="divide-y divide-line rounded-[var(--radius-control)] border border-line" data-testid="applications">
             {shown.map((p, i) => {
               const code = applicationCode(p.id);
               const contact = contactOf.get(p.id);
