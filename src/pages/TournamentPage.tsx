@@ -61,12 +61,12 @@ function Overview({ b }: { b: TournamentBundle }) {
           </Card>
         )}
         {tour.description && (
-          <Card><CardHeader title={t('About')} /><p className="whitespace-pre-line p-4 text-sm leading-relaxed text-muted sm:p-5">{tour.description}</p></Card>
+          <Card><CardHeader title={t('About')} /><p className="max-w-[70ch] whitespace-pre-line p-4 text-sm leading-relaxed text-muted sm:p-5">{tour.description}</p></Card>
         )}
         <Card>
           <CardHeader title={t('Rules')} />
           <div className="space-y-3 p-4 text-sm text-muted sm:p-5">
-            {tour.rules && <p className="whitespace-pre-line leading-relaxed">{tour.rules}</p>}
+            {tour.rules && <p className="max-w-[70ch] whitespace-pre-line leading-relaxed">{tour.rules}</p>}
             <ul className="list-inside list-disc space-y-1">
               {tour.format === 'groups_knockout' && (
                 <li>{s.doubleRoundRobin
@@ -149,7 +149,7 @@ export function TournamentPage() {
 
   return (
     <PageContainer className="space-y-5">
-      <Link to="/tournaments" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-accent"><ArrowLeft className="h-4 w-4" aria-hidden />{t('Tournaments')}</Link>
+      <Link to="/tournaments" className="hit inline-flex items-center gap-1.5 text-sm text-muted hover:text-accent"><ArrowLeft className="h-4 w-4" aria-hidden />{t('Tournaments')}</Link>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2"><StatusBadge status={tour.status} /><span className="text-sm text-muted">{t(FORMAT_LABEL[tour.format])}</span></div>
@@ -160,6 +160,7 @@ export function TournamentPage() {
       </header>
       <Tabs tabs={tabs} value={tab} onChange={setTab} label={t('Tournament sections')} />
       <TabPanel id={tab}>
+        {tab !== 'overview' && <h2 className="sr-only">{tabs.find((x) => x.id === tab)?.label}</h2>}
         {tab === 'overview' && <Overview b={b} />}
         {tab === 'participants' && <ParticipantsView b={b} />}
         {tab === 'standings' && <StandingsView b={b} />}

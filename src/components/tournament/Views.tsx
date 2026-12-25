@@ -17,7 +17,7 @@ export function ParticipantsView({ b }: { b: TournamentBundle }) {
   return (
     <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
       {sorted.map((p, i) => (
-        <li key={p.id} className={cn('flex items-center gap-3 rounded-[var(--radius-control)] border border-line bg-surface px-3 py-2.5', isHost(p, b.tournament) && 'shadow-[inset_3px_0_0_var(--color-accent)]')}>
+        <li key={p.id} className={cn('flex items-center gap-3 elevation rounded-[var(--radius-control)] bg-surface px-3 py-2.5', isHost(p, b.tournament) && 'shadow-[inset_3px_0_0_var(--color-accent),var(--shadow-border)]')}>
           <span className="w-6 text-right text-xs tabular text-subtle">{i + 1}</span>
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-center gap-1.5"><p className="truncate text-sm font-medium">{p.displayName}</p>{isHost(p, b.tournament) && <HostBadge />}</div>
@@ -47,7 +47,7 @@ export function StandingsView({ b }: { b: TournamentBundle }) {
   const s = b.tournament.settings;
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted">
+      <p className="max-w-[70ch] text-sm text-muted">
         {t('Top {n} of each group qualify. Win {w} · Draw {d} · Loss {l}.', { n: s.advancePerGroup, w: s.pointsWin, d: s.pointsDraw, l: s.pointsLoss })}{' '}
         {t('Ties: {order} → seed / registration order.', { order: s.tiebreakers.map((x) => t(TIEBREAK_LABEL[x])).join(' → ') })}
       </p>
@@ -176,7 +176,7 @@ export function NextMatches({ b }: { b: TournamentBundle }) {
   return (
     <section aria-label={t('Up next')}>
       <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold"><Swords className="h-4 w-4 text-accent" aria-hidden />{t('Up next')}</h3>
-      <div className="grid gap-2 md:grid-cols-2">{upcoming.map((m) => <MatchCard key={m.id} m={m} names={names} />)}</div>
+      <div className="grid gap-2 xl:grid-cols-2">{upcoming.map((m) => <MatchCard key={m.id} m={m} names={names} />)}</div>
     </section>
   );
 }

@@ -73,7 +73,7 @@ export function RosterFinalizer({ b }: { b: TournamentBundle }) {
         </ul>
       )}
 
-      <div className="rounded-[var(--radius-control)] border border-line bg-surface-2 p-3">
+      <div className="rounded-3xl border border-line bg-surface-2 p-3">
         <p className="mb-2 font-semibold text-fg">{t('Final format')}</p>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label={t('Format')}>

@@ -5,7 +5,7 @@ import type { GroupTable as GroupTableData } from '@/engine';
 import { t, tr } from '@/i18n';
 import { cn } from '@/lib/utils';
 
-const formColor = { W: 'bg-success/80', D: 'bg-muted/60', L: 'bg-danger/70' };
+const formColor = { W: 'bg-success/15 text-success', D: 'bg-surface-3 text-muted', L: 'bg-danger/15 text-danger' };
 
 function Col({ abbr, title, className }: { abbr: string; title: string; className?: string }) {
   return <th scope="col" className={cn('w-9 px-2 py-2 text-center font-medium', className)}><abbr title={t(title)}>{t(abbr)}</abbr></th>;
@@ -66,7 +66,7 @@ export function GroupTable({ table, names, advance }: { table: GroupTableData; n
                   <td className="text-center font-semibold tabular">{r.points}</td>
                   <td className="hidden py-2 pr-4 md:table-cell">
                     <span className="flex gap-1" aria-label={t('Form: {form}', { form: r.form.slice(-5).map((f) => t(f)).join(' ') || t('none') })}>
-                      {r.form.slice(-5).map((f, i) => <span key={i} className={cn('h-2 w-3 rounded-sm', formColor[f])} title={t(f)} />)}
+                      {r.form.slice(-5).map((f, i) => <span key={i} className={cn('grid h-4 w-4 place-items-center rounded text-[10px] font-bold', formColor[f])} title={t(f)} aria-hidden>{t(f)}</span>)}
                     </span>
                   </td>
                 </tr>

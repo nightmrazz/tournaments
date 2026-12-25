@@ -25,7 +25,7 @@ export function Logo({ className }: { className?: string }) {
 export function LanguageSwitch() {
   const { lang, setLang } = useLanguage();
   return (
-    <div role="group" aria-label={t('Interface language')} className="relative flex h-9 items-center rounded-full bg-surface-3 p-0.5">
+    <div role="group" aria-label={t('Interface language')} className="relative flex items-center rounded-full bg-surface-3 p-0.5">
       <Thumb />
       {LANGS.map((l) => (
         <button
@@ -122,7 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Button>
           </div>
         </div>
-        <nav id="mobile-nav" aria-label={t('Main')} data-open={open} className="popover material shadow-float absolute right-3 top-14 flex w-64 flex-col gap-1 rounded-[22px] p-2 md:hidden">
+        <nav id="mobile-nav" aria-label={t('Main')} data-open={open} className="popover material shadow-float absolute right-3 top-14 flex w-64 flex-col gap-1 rounded-[26px] border border-transparent p-2 md:hidden">
           {links}
           {account && <div className="px-1 pt-2">{account}</div>}
         </nav>

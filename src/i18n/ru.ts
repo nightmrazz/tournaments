@@ -413,8 +413,6 @@ export const ru: Record<string, string> = {
   'Organizer controls': 'Контроль организатора',
   'Only a tournament’s organizers can draw groups or enter scores — enforced by the database, not just the UI.': 'Только организаторы могут проводить жеребьёвку и вводить счёт — это проверяет сервер, а не только интерфейс.',
   'EA SPORTS FC 27 · Local & campus events': 'EA SPORTS FC 27 · Локальные и студенческие турниры',
-  'Run the bracket.': 'Проводите турниры,',
-  'Not the spreadsheet.': 'а не таблицы в Excel.',
   'Registration, group draws, fixtures, live standings and knockout brackets for FC 27 tournaments — with results that update for every player in the room.':
     'Регистрация, жеребьёвка, расписание, таблицы и сетка плей-офф для турниров по FC 27 — результаты сразу видят все участники.',
   'Explore tournaments': 'Смотреть турниры',

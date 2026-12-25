@@ -24,7 +24,7 @@ export function TournamentCard({ t: tour }: { t: TournamentSummary }) {
   const fill = Math.min(100, Math.round((tour.participantCount / tour.maxParticipants) * 100));
   return (
     <Link to={`/tournaments/${tour.id}`} className="group block rounded-[var(--radius-card)] focus-visible:outline-offset-4">
-      <Card className="flex h-full flex-col p-5 transition-[scale,background-color] duration-300 ease-[var(--ease-spring)] group-hover:bg-surface-2 group-active:scale-[0.98] group-active:duration-75">
+      <Card className="flex h-full flex-col p-5 transition-[scale,background-color,box-shadow] duration-300 ease-[var(--ease-spring)] group-hover:bg-surface-2 group-hover:shadow-[var(--shadow-border-hover)] group-active:scale-[0.98] group-active:duration-75">
         <div className="flex items-start justify-between gap-3">
           <StatusBadge status={tour.status} />
           <span className="text-xs text-subtle">{t(FORMAT_LABEL[tour.format])}</span>
@@ -82,7 +82,7 @@ export function StageProgress({ steps }: { steps: StageStep[] }) {
             {s.state === 'done' ? <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden><path d="M3 8.5l3 3 7-7" stroke="currentColor" strokeWidth="2" fill="none" /></svg> : i + 1}
           </span>
           <span className="min-w-0">
-            <span className={cn('block truncate text-sm font-medium', s.state === 'upcoming' && 'text-muted')}>{tr(s.label)}</span>
+            <span className={cn('block text-sm font-medium leading-snug', s.state === 'upcoming' && 'text-muted')}>{tr(s.label)}</span>
             {s.detail && <span className="block text-xs tabular text-subtle">{s.detail}</span>}
             <span className="sr-only">{s.state === 'done' ? t('(completed)') : s.state === 'current' ? t('(current stage)') : t('(upcoming)')}</span>
           </span>

@@ -42,7 +42,7 @@ export function Dialog({ open, onClose, title, description, children, footer, si
       onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={(e) => { if (e.target === ref.current) onClose(); }}
       className={cn(
-        'sheet material shadow-float m-auto w-[calc(100%-2rem)] rounded-[28px] border-0 p-0 text-fg',
+        'sheet material shadow-float m-auto w-[calc(100%-2rem)] overscroll-contain rounded-[28px] border border-transparent p-0 text-fg',
         'max-sm:mx-0 max-sm:mb-0 max-sm:w-full max-sm:max-w-full max-sm:rounded-b-none',
         { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-2xl' }[size],
       )}
@@ -119,7 +119,7 @@ function Toast({ item, onDismiss, onGone }: { item: ToastItem; onDismiss: () => 
   const { ref, handlers } = useSwipeDismiss<HTMLDivElement>('x', onGone);
   const Icon = toastIcon[item.tone];
   return (
-    <div ref={ref} {...handlers} data-leaving={item.leaving} role={item.tone === 'error' ? 'alert' : 'status'} className="toast material shadow-float pointer-events-auto flex w-full max-w-sm touch-pan-y select-none items-start gap-3 rounded-[18px] px-4 py-3 text-sm">
+    <div ref={ref} {...handlers} data-leaving={item.leaving} role={item.tone === 'error' ? 'alert' : 'status'} className="toast material shadow-float pointer-events-auto flex w-full max-w-sm touch-pan-y select-none items-start gap-3 rounded-[18px] border border-transparent px-4 py-3 text-sm">
       <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', toastColor[item.tone])} aria-hidden />
       <p className="flex-1 font-medium">{item.message}</p>
       <button className="pressable text-subtle hover:text-fg" onClick={onDismiss} aria-label={t('Dismiss notification')}><X className="h-4 w-4" /></button>

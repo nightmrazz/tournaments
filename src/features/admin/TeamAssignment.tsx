@@ -78,7 +78,7 @@ export function TeamAssignment({ b }: { b: TournamentBundle }) {
       <p>{t('Type a club or pick a suggestion; it is saved when you leave the field. Teams can be changed until the tournament ends.')}</p>
       <div className={cn('grid gap-2', sections.length > 1 && 'md:grid-cols-2')}>
         {sections.map((s) => (
-          <div key={s.key} className="rounded-[var(--radius-control)] border border-line bg-surface-2 p-3">
+          <div key={s.key} className="rounded-3xl border border-line bg-surface-2 p-3">
             {s.title && <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-accent">{s.title}</p>}
             <ul className="space-y-2">
               {s.players.map((p) => (

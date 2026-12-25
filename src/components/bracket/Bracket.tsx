@@ -30,9 +30,9 @@ function BracketMatch({ m, names, onEdit }: { m: Match; names: NameMap; onEdit?:
       <BracketSlot id={m.awayId} score={m.awayScore} pens={m.awayPens} names={names} won={done && m.winnerId === m.awayId} lost={done && m.winnerId !== m.awayId} />
     </>
   );
-  const cls = cn('block w-full overflow-hidden rounded-[var(--radius-control)] border bg-surface text-left', m.status === 'in_progress' ? 'border-info/50' : 'border-line');
+  const cls = cn('block w-full overflow-hidden rounded-[var(--radius-control)] bg-surface text-left', m.status === 'in_progress' ? 'border border-info/50' : 'elevation');
   if (onEdit && m.homeId && m.awayId) {
-    return <button className={cn(cls, 'hover:border-accent/50')} onClick={() => onEdit(m)} aria-label={t('Edit {home} versus {away}', { home: names.get(m.homeId)?.displayName ?? '', away: names.get(m.awayId)?.displayName ?? '' })}>{body}</button>;
+    return <button className={cn(cls, 'pressable hover:bg-surface-2')} onClick={() => onEdit(m)} aria-label={t('Edit {home} versus {away}', { home: names.get(m.homeId)?.displayName ?? '', away: names.get(m.awayId)?.displayName ?? '' })}>{body}</button>;
   }
   return <div className={cls}>{body}</div>;
 }
@@ -101,7 +101,7 @@ export function ChampionBanner({ podium, names }: { podium: Podium; names: NameM
   if (!podium.champion) return null;
   const c = names.get(podium.champion);
   return (
-    <div className="relative overflow-hidden rounded-[var(--radius-card)] border border-line-strong bg-surface p-5 sm:p-6" data-testid="champion-banner">
+    <div className="relative overflow-hidden elevation rounded-[var(--radius-card)] bg-surface p-5 sm:p-6" data-testid="champion-banner">
       <Trophy className="absolute -right-4 -top-4 h-32 w-32 text-fg/[0.04]" aria-hidden />
       <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent"><Crown className="h-4 w-4" aria-hidden />{t('Champion')}</p>
       <p className="mt-2 flex items-center justify-center gap-2 font-display text-3xl font-bold sm:text-4xl">{c?.displayName}{c?.isHost && <HostBadge />}</p>

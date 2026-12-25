@@ -1,5 +1,5 @@
 import { Loader2 } from 'lucide-react';
-import { forwardRef, useId, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { Children, forwardRef, useId, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { t } from '@/i18n';
 import { cn } from '@/lib/utils';
 
@@ -15,6 +15,10 @@ const variants: Record<Variant, string> = {
   ghost: 'text-muted hover:text-fg hover:bg-surface-2',
   danger: 'bg-danger/12 text-danger hover:bg-danger/20',
 };
+// A button's icon side takes 2px less padding, so the pair looks centred.
+const iconStart: Record<Size, string> = { sm: 'pl-2.5', md: 'pl-3.5', lg: 'pl-[22px]', icon: '' };
+const iconEnd: Record<Size, string> = { sm: 'pr-2.5', md: 'pr-3.5', lg: 'pr-[22px]', icon: '' };
+
 const sizes: Record<Size, string> = {
   sm: 'h-9 px-3 text-sm gap-1.5',
   md: 'h-10 px-4 text-sm gap-2',
@@ -32,6 +36,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   { variant = 'secondary', size = 'md', loading, disabled, className, children, type = 'button', ...rest },
   ref,
 ) {
+  const parts = Children.toArray(children);
+  const startsWithIcon = loading || (parts.length > 1 && typeof parts[0] !== 'string');
+  const endsWithIcon = parts.length > 1 && typeof parts[parts.length - 1] !== 'string';
   return (
     <button
       ref={ref}
@@ -41,7 +48,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       className={cn(
         'pressable inline-flex items-center justify-center rounded-full font-medium whitespace-nowrap',
         'disabled:pointer-events-none disabled:opacity-50',
-        variants[variant], sizes[size], className,
+        variants[variant], sizes[size], startsWithIcon && iconStart[size], endsWithIcon && iconEnd[size], className,
       )}
       {...rest}
     >
@@ -54,7 +61,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 /* ------------------------------------------------------------------ Card */
 
 export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-[var(--radius-card)] border border-line bg-surface shadow-card', className)} {...rest} />;
+  return <div className={cn('elevation rounded-[var(--radius-card)] bg-surface', className)} {...rest} />;
 }
 
 export function CardHeader({ title, description, action, className }: { title: ReactNode; description?: ReactNode; action?: ReactNode; className?: string }) {
@@ -93,8 +100,8 @@ export function Badge({ tone = 'neutral', className, children, dot }: { tone?: T
 /* ---------------------------------------------------------------- Fields */
 
 const control =
-  'w-full rounded-[var(--radius-control)] border border-line bg-surface-2 px-3.5 text-base text-fg sm:text-sm placeholder:text-subtle ' +
-  'transition-colors hover:border-line-strong focus:border-accent/70 focus:outline-none focus-visible:outline-none ' +
+  'w-full rounded-[var(--radius-control)] border border-control-line bg-surface-2 px-3.5 text-base text-fg sm:text-sm placeholder:text-subtle ' +
+  'transition-colors hover:border-muted focus:border-accent focus:outline-none focus-visible:outline-none ' +
   'aria-[invalid=true]:border-danger disabled:opacity-60';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...rest }, ref) {

@@ -48,7 +48,7 @@ function Side({ id, names, align, won }: { id: string | null; names: NameMap; al
   return (
     <div className={cn('min-w-0 flex-1', align === 'right' && 'text-right')}>
       <div className={cn('flex min-w-0 items-center gap-1.5', align === 'right' && 'justify-end')}>
-        <p className={cn('truncate text-sm font-medium', !p && 'italic text-subtle', won && 'text-accent')}>{p?.displayName ?? t('To be decided')}</p>
+        <p className={cn('line-clamp-2 min-w-0 break-words text-sm font-medium', !p && 'italic text-subtle', won && 'text-accent')}>{p?.displayName ?? t('To be decided')}</p>
         {p?.isHost && <HostBadge />}
       </div>
       <TeamLine team={p?.team} className={align === 'right' ? 'justify-end' : undefined} />
@@ -79,7 +79,7 @@ export function MatchCard({ m, names, label, onEdit }: { m: Match; names: NameMa
   const awayWon = m.status === 'completed' && !!m.winnerId && m.winnerId === m.awayId;
   const tbd = t('TBD');
   return (
-    <div className={cn('rounded-2xl border border-line bg-surface px-4 py-3 shadow-card', m.status === 'cancelled' && 'opacity-60')} data-testid="match-card">
+    <div className={cn('elevation rounded-2xl bg-surface px-4 py-3', m.status === 'cancelled' && 'opacity-60')} data-testid="match-card">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-subtle">
         <span className="flex items-center gap-3">
           {label && <span className="font-medium text-muted">{label}</span>}

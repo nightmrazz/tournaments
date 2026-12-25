@@ -140,7 +140,7 @@ export function MatchEditorDialog({ tournamentId, match: initial, names, onClose
               <div className="text-center"><p className="mb-2 max-w-40 truncate text-sm font-medium">{an}</p><Stepper label={t('{name} goals', { name: an })} value={away} onChange={setAway} /></div>
             </div>
             {needsPens && (
-              <div className="rounded-[var(--radius-control)] border border-warning/30 bg-warning/5 p-3">
+              <div className="rounded-3xl border border-warning/30 bg-warning/5 p-3">
                 <p className="mb-3 text-sm font-medium text-warning">{t('Level after full time — enter the penalty shoot-out')}</p>
                 <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
                   <Stepper label={t('{name} penalties', { name: hn })} value={hp} onChange={setHp} />

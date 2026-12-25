@@ -67,6 +67,7 @@ export function TournamentsPage() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <TournamentCardSkeleton key={i} />)}</div>
       ) : items.length ? (
         <>
+          <h2 className="sr-only">{t('Tournaments')}</h2>
           <p className="text-sm text-muted" aria-live="polite">{t('Tournaments found: {n}', { n: items.length })}</p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{items.map((x) => <TournamentCard key={x.id} t={x} />)}</div>
         </>

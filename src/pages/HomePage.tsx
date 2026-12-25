@@ -15,7 +15,7 @@ function Row({ title, items, loading, empty }: { title: string; items: Tournamen
     <section aria-label={title} className="space-y-3">
       <div className="flex items-end justify-between">
         <h2 className="text-2xl font-bold">{title}</h2>
-        <Link to="/tournaments" className="text-sm text-muted hover:text-accent">{t('View all')}</Link>
+        <Link to="/tournaments" className="hit text-sm text-muted hover:text-accent">{t('View all')}</Link>
       </div>
       {loading ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <TournamentCardSkeleton key={i} />)}</div>
@@ -49,7 +49,7 @@ export function HomePage() {
       <section>
         <PageContainer className="py-14 text-center sm:py-24">
           <p className="text-sm font-semibold text-accent">{t('EA SPORTS FC 27 · Local & campus events')}</p>
-          <h1 className="mx-auto mt-3 max-w-4xl text-[clamp(2.5rem,7vw,4.5rem)] text-balance font-bold leading-[1.05] tracking-[-0.035em]">{t('Run the bracket.')}<br /><span className="text-muted">{t('Not the spreadsheet.')}</span></h1>
+          <h1 className="mx-auto mt-3 max-w-4xl text-[clamp(2.5rem,7vw,4.5rem)] text-balance font-bold leading-[1.05] tracking-[-0.035em]">temcch tournaments</h1>
           <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-muted">
             {t('Registration, group draws, fixtures, live standings and knockout brackets for FC 27 tournaments — with results that update for every player in the room.')}
           </p>
@@ -59,7 +59,7 @@ export function HomePage() {
           </div>
           <ul className="mt-14 grid gap-3 text-left md:grid-cols-3">
             {features.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="rounded-[var(--radius-card)] border border-line bg-surface p-6 shadow-card">
+              <li key={title} className="elevation rounded-[var(--radius-card)] bg-surface p-6">
                 <Icon className="h-7 w-7 text-accent" aria-hidden />
                 <p className="mt-4 text-lg font-semibold">{title}</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted">{text}</p>
